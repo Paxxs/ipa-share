@@ -1,13 +1,7 @@
-"use client";
+"use client"
 
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
-import { PopoverTrigger } from "@ui-sdk/react/popover";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { PopoverTrigger } from "@ui-sdk/react/popover"
 import {
   AlertCircle,
   CalendarDays,
@@ -20,7 +14,7 @@ import {
   RefreshCw,
   Smartphone,
   Tag,
-} from "lucide-react";
+} from "lucide-react"
 
 import {
   Drawer,
@@ -29,7 +23,8 @@ import {
   DrawerDescription,
   DrawerHeader,
   DrawerTitle,
-} from "@/components/ui/drawer";
+} from "@/components/ui/drawer"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   GlassBadge,
   GlassCard,
@@ -39,42 +34,42 @@ import {
   GlassButtonGroupSeparator,
   GlassSlideToConfirm,
   GlassTabs,
-} from "@/components/liquid-glass";
+} from "@/components/liquid-glass"
 import {
   GlassPopover,
   GlassPopoverClose,
   GlassPopoverContent,
   GlassPopoverDescription,
   GlassPopoverTitle,
-} from "@/components/liquid-glass/glass-popover";
-import { GlassToaster, toast } from "@/components/liquid-glass/glass-toast";
+} from "@/components/liquid-glass/glass-popover"
+import { GlassToaster, toast } from "@/components/liquid-glass/glass-toast"
 import {
   pullPage,
   sweepFrom,
   sweepPage,
-} from "@/components/liquid-glass/glass-sweep";
+} from "@/components/liquid-glass/glass-sweep"
 
 type IpaRelease = {
-  assetId: number;
-  assetName: string;
-  downloadUrl: string;
-  size: number;
-  releaseId: number;
-  releaseName: string;
-  tagName: string;
-  publishedAt: string;
-  body: string;
-  bundleId: string | null;
-  version: string | null;
-  displayName: string | null;
-  metadataReady: boolean;
-};
+  assetId: number
+  assetName: string
+  downloadUrl: string
+  size: number
+  releaseId: number
+  releaseName: string
+  tagName: string
+  publishedAt: string
+  body: string
+  bundleId: string | null
+  version: string | null
+  displayName: string | null
+  metadataReady: boolean
+}
 
-type ApiResult = { items: IpaRelease[]; error?: string };
+type ApiResult = { items: IpaRelease[]; error?: string }
 
 function formatSize(bytes: number) {
-  if (bytes === 0) return "0 MB";
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  if (bytes === 0) return "0 MB"
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
 function formatDate(value: string) {
@@ -82,7 +77,7 @@ function formatDate(value: string) {
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(new Date(value));
+  }).format(new Date(value))
 }
 
 const cardColours = [
@@ -92,20 +87,20 @@ const cardColours = [
   "#ff375f",
   "#ffd60a",
   "#bf5af2",
-];
+]
 
 function ColourRow({
   shift,
   seconds,
   reverse = false,
 }: {
-  shift: number;
-  seconds: number;
-  reverse?: boolean;
+  shift: number
+  seconds: number
+  reverse?: boolean
 }) {
   const pills = [...cardColours, ...cardColours].map(
-    (_, index) => cardColours[(index + shift) % cardColours.length],
-  );
+    (_, index) => cardColours[(index + shift) % cardColours.length]
+  )
 
   return (
     <div
@@ -123,19 +118,19 @@ function ColourRow({
           {pills.map((colour, index) => (
             <span
               key={index}
-              className="h-12 w-24 shrink-0 rounded-full"
+              className="h-16 w-32 shrink-0 rounded-full md:h-20 md:w-40"
               style={{ background: colour }}
             />
           ))}
         </div>
       ))}
     </div>
-  );
+  )
 }
 
 const cardFadeImage = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 1" preserveAspectRatio="none"><linearGradient id="f"><stop offset="0" stop-opacity="0"/><stop offset=".1"/><stop offset=".9"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="100" height="1" fill="url(#f)"/></svg>',
-)}")`;
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 1" preserveAspectRatio="none"><linearGradient id="f"><stop offset="0" stop-opacity="0"/><stop offset=".1"/><stop offset=".9"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="100" height="1" fill="url(#f)"/></svg>'
+)}")`
 const cardFade: CSSProperties = {
   maskImage: cardFadeImage,
   WebkitMaskImage: cardFadeImage,
@@ -143,92 +138,93 @@ const cardFade: CSSProperties = {
   WebkitMaskSize: "100% 100%",
   maskRepeat: "no-repeat",
   WebkitMaskRepeat: "no-repeat",
-};
+}
 
 export default function Page() {
-  const [items, setItems] = useState<IpaRelease[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [source, setSource] = useState<"global" | "china" | "china2">("global");
-  const [installItem, setInstallItem] = useState<IpaRelease | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const slideContainer = useRef<HTMLDivElement>(null);
+  const [items, setItems] = useState<IpaRelease[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [source, setSource] = useState<"global" | "china2">("global")
+  const [installItem, setInstallItem] = useState<IpaRelease | null>(null)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const slideContainer = useRef<HTMLDivElement>(null)
 
   async function loadReleases() {
-    setLoading(true);
-    setError(null);
+    setLoading(true)
+    setError(null)
     try {
-      const response = await fetch("/api/releases", { cache: "no-store" });
-      const payload = (await response.json()) as ApiResult;
+      const response = await fetch("/api/releases", { cache: "no-store" })
+      const payload = (await response.json()) as ApiResult
       if (!response.ok)
-        throw new Error(payload.error ?? "暂时无法读取 Releases");
-      setItems(payload.items);
-      toast.success("应用列表已更新");
+        throw new Error(payload.error ?? "暂时无法读取 Releases")
+      setItems(payload.items)
+      toast.success("应用列表已更新")
     } catch (cause) {
       toast.error("应用列表读取失败", {
         description:
           cause instanceof Error ? cause.message : "暂时无法读取 Releases",
-      });
-      setError(
-        cause instanceof Error ? cause.message : "暂时无法读取 Releases",
-      );
+      })
+      setError(cause instanceof Error ? cause.message : "暂时无法读取 Releases")
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   useEffect(() => {
-    let active = true;
+    let active = true
     fetch("/api/releases", { cache: "no-store" })
       .then(async (response) => {
-        const payload = (await response.json()) as ApiResult;
+        const payload = (await response.json()) as ApiResult
         if (!response.ok)
-          throw new Error(payload.error ?? "暂时无法读取 Releases");
+          throw new Error(payload.error ?? "暂时无法读取 Releases")
         if (active) {
-          setItems(payload.items);
-          setLoading(false);
+          setItems(payload.items)
+          setLoading(false)
         }
       })
       .catch((cause: unknown) => {
         if (active) {
           setError(
-            cause instanceof Error ? cause.message : "暂时无法读取 Releases",
-          );
-          setLoading(false);
+            cause instanceof Error ? cause.message : "暂时无法读取 Releases"
+          )
+          setLoading(false)
         }
-      });
+      })
     return () => {
-      active = false;
-    };
-  }, []);
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
-    if (!drawerOpen || !slideContainer.current) return;
-    const slider = slideContainer.current.querySelector('[role="slider"]');
-    if (!slider) return;
-    return pullPage(slider, "bottom");
-  }, [drawerOpen]);
+    if (!drawerOpen || !slideContainer.current) return
+    const slider = slideContainer.current.querySelector('[role="slider"]')
+    if (!slider) return
+    return pullPage(slider, "bottom")
+  }, [drawerOpen])
 
   function beginInstall() {
-    if (!installItem) return Promise.resolve();
-    const manifestPath = `/api/releases/${installItem.releaseId}/manifest?assetId=${installItem.assetId}&source=${source}`;
-    const installUrl = `itms-services://?action=download-manifest&url=${encodeURIComponent(new URL(manifestPath, window.location.origin).toString())}`;
-    const work = Promise.resolve();
+    if (!installItem) return Promise.resolve()
+    const manifestPath = `/api/releases/${installItem.releaseId}/manifest?assetId=${installItem.assetId}&source=${source}`
+    const installUrl = `itms-services://?action=download-manifest&url=${encodeURIComponent(new URL(manifestPath, window.location.origin).toString())}`
+    const work = Promise.resolve()
     const change = () => {
-      window.location.href = installUrl;
-    };
-    const control = slideContainer.current?.querySelector('[role="slider"]');
-    if (!control || !sweepPage({ ...sweepFrom(control, "bottom"), work, change })) {
-      void work.then(change);
+      window.location.href = installUrl
     }
-    setDrawerOpen(false);
-    return work;
+    const control = slideContainer.current?.querySelector('[role="slider"]')
+    if (
+      !control ||
+      !sweepPage({ ...sweepFrom(control, "bottom"), work, change })
+    ) {
+      void work.then(change)
+    }
+    setDrawerOpen(false)
+    return work
   }
 
   const totalSize = useMemo(
     () => formatSize(items.reduce((sum, item) => sum + item.size, 0)),
-    [items],
-  );
+    [items]
+  )
 
   return (
     <main className="min-h-svh bg-[#f7f8fa] text-[#17202d]">
@@ -275,7 +271,7 @@ export default function Page() {
               请你选择线路，选择对应的应用安装至您的设备
             </p>
           </div>
-          <div className="relative isolate flex min-h-[112px] items-center gap-3 overflow-hidden rounded-3xl px-2 py-3 sm:px-4">
+          <div className="relative isolate flex min-h-[112px] items-stretch gap-3 overflow-hidden rounded-3xl px-2 py-3 sm:px-4 md:min-h-[164px] md:w-[min(42rem,48vw)] md:gap-4 md:px-5 md:py-4">
             <div
               aria-hidden
               className="absolute inset-0 flex flex-col justify-center gap-3 overflow-hidden"
@@ -288,9 +284,11 @@ export default function Page() {
               live
               role="group"
               aria-label="可用版本"
-              className="relative flex min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4"
+              className="relative flex h-[76px] min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:h-[84px] sm:p-4 md:h-24"
             >
-              <div className="text-[11px] text-[#8a94a3]">可用版本</div>
+              <div className="text-[11px] whitespace-nowrap text-[#8a94a3]">
+                可用版本
+              </div>
               <div className="mt-1 text-lg font-semibold">
                 {loading ? "—" : items.length}
               </div>
@@ -299,9 +297,11 @@ export default function Page() {
               live
               role="group"
               aria-label="IPA 总大小"
-              className="relative flex min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4"
+              className="relative flex h-[76px] min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:h-[84px] sm:p-4 md:h-24"
             >
-              <div className="text-[11px] text-[#8a94a3]">IPA 总大小</div>
+              <div className="text-[11px] whitespace-nowrap text-[#8a94a3]">
+                IPA 总大小
+              </div>
               <div className="mt-1 text-lg font-semibold">
                 {loading ? "—" : totalSize}
               </div>
@@ -322,12 +322,12 @@ export default function Page() {
           <GlassTabs
             aria-label="选择安装线路"
             size="lg"
+            className="w-fit max-w-full self-start"
             value={source}
             onValueChange={setSource}
             options={[
               { value: "global", label: "全球" },
-              { value: "china", label: "中国线路 1" },
-              { value: "china2", label: "中国线路 2" },
+              { value: "china2", label: "中国线路" },
             ]}
           />
           <p className="text-xs text-[#939baa]">
@@ -374,90 +374,89 @@ export default function Page() {
           ) : null}
           {!loading &&
             items.map((item) => {
-              const id = `${item.releaseId}-${item.assetId}`;
-              const displayName = item.displayName || item.releaseName;
+              const id = `${item.releaseId}-${item.assetId}`
+              const displayName = item.displayName || item.releaseName
               return (
-                <article
-                  key={id}
-                  className="overflow-hidden rounded-2xl border border-[#e7eaf0] bg-white transition-shadow hover:shadow-[0_8px_30px_rgba(26,45,79,0.05)]"
-                >
-                  <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                    <div className="flex min-w-0 items-start gap-4">
-                      <div className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-[#eff4ff] text-[#4675d8]">
-                        <Smartphone size={21} />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="truncate text-[16px] font-semibold tracking-[-0.02em]">
-                            {displayName}
-                          </h2>
-                          <span className="rounded-md bg-[#f0f3f7] px-2 py-0.5 font-mono text-[11px] text-[#697586]">
-                            {item.version ? `v${item.version}` : item.tagName}
-                          </span>
+                <article key={id}>
+                  <Card className="overflow-hidden border-[#e7eaf0] bg-white py-0 shadow-none transition-shadow hover:shadow-[0_8px_30px_rgba(26,45,79,0.05)]">
+                    <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                      <div className="flex min-w-0 items-start gap-4">
+                        <div className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-[#eff4ff] text-[#4675d8]">
+                          <Smartphone size={21} />
                         </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#86909f]">
-                          <span className="inline-flex items-center gap-1">
-                            <CalendarDays size={13} />
-                            {formatDate(item.publishedAt)}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <HardDrive size={13} />
-                            {formatSize(item.size)}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <PackageOpen size={13} />
-                            {item.releaseName}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Tag size={13} />
-                            {item.tagName}
-                          </span>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="truncate text-[16px] font-semibold tracking-[-0.02em]">
+                              {displayName}
+                            </h2>
+                            <span className="rounded-md bg-[#f0f3f7] px-2 py-0.5 font-mono text-[11px] text-[#697586]">
+                              {item.version ? `v${item.version}` : item.tagName}
+                            </span>
+                          </div>
+                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#86909f]">
+                            <span className="inline-flex items-center gap-1">
+                              <CalendarDays size={13} />
+                              {formatDate(item.publishedAt)}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <HardDrive size={13} />
+                              {formatSize(item.size)}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <PackageOpen size={13} />
+                              {item.releaseName}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Tag size={13} />
+                              {item.tagName}
+                            </span>
+                          </div>
+                          <p className="mt-2 truncate text-xs text-[#9aa3b1]">
+                            {item.assetName}
+                          </p>
                         </div>
-                        <p className="mt-2 truncate text-xs text-[#9aa3b1]">
-                          {item.assetName}
-                        </p>
                       </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2 pl-16 sm:pl-0">
-                      <GlassPopover>
-                        <GlassButtonGroup
-                          aria-label={`${displayName} 操作`}
-                          className="bg-[#2864dc] text-white"
-                        >
-                          <GlassButtonGroupItem
-                            aria-label={`安装 ${displayName}`}
-                            onClick={() => {
-                              setInstallItem(item);
-                              setDrawerOpen(true);
-                            }}
+                      <div className="flex shrink-0 items-center gap-2 pl-16 sm:pl-0">
+                        <GlassPopover>
+                          <GlassButtonGroup
+                            aria-label={`${displayName} 操作`}
+                            className="bg-[#2864dc] text-white"
                           >
-                            <Smartphone aria-hidden="true" />
-                            安装
-                          </GlassButtonGroupItem>
-                          <GlassButtonGroupSeparator />
-                          <PopoverTrigger
-                            render={
-                              <GlassButtonGroupItem
-                                aria-label={`查看 ${displayName} 的包名`}
-                                className="px-0"
-                              >
-                                <Info aria-hidden="true" />
-                              </GlassButtonGroupItem>
-                            }
-                          />
-                        </GlassButtonGroup>
-                        <GlassPopoverContent align="end">
-                          <GlassPopoverTitle>应用包名</GlassPopoverTitle>
-                          <GlassPopoverDescription className="font-mono break-all">
-                            {item.bundleId || "等待 IPA 元数据解析"}
-                          </GlassPopoverDescription>
-                          <GlassPopoverClose>关闭</GlassPopoverClose>
-                        </GlassPopoverContent>
-                      </GlassPopover>
-                    </div>
-                  </div>
+                            <GlassButtonGroupItem
+                              aria-label={`安装 ${displayName}`}
+                              onClick={() => {
+                                setInstallItem(item)
+                                setDrawerOpen(true)
+                              }}
+                            >
+                              <Smartphone aria-hidden="true" />
+                              安装
+                            </GlassButtonGroupItem>
+                            <GlassButtonGroupSeparator />
+                            <PopoverTrigger
+                              render={
+                                <GlassButtonGroupItem
+                                  aria-label={`查看 ${displayName} 的包名`}
+                                  className="px-0"
+                                >
+                                  <Info aria-hidden="true" />
+                                </GlassButtonGroupItem>
+                              }
+                            />
+                          </GlassButtonGroup>
+                          <GlassPopoverContent align="end">
+                            <GlassPopoverTitle>应用包名</GlassPopoverTitle>
+                            <GlassPopoverDescription className="font-mono break-all">
+                              {item.bundleId || "等待 IPA 元数据解析"}
+                            </GlassPopoverDescription>
+                            <GlassPopoverClose>关闭</GlassPopoverClose>
+                          </GlassPopoverContent>
+                        </GlassPopover>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </article>
-              );
+              )
             })}
         </div>
         <footer className="mt-8 flex flex-col gap-2 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between">
@@ -490,9 +489,13 @@ export default function Page() {
                     </p>
                   </div>
                   {source === "global" ? (
-                    <GlassBadge className="bg-[#2864dc] text-white">稳定</GlassBadge>
+                    <GlassBadge className="bg-[#2864dc] text-white">
+                      稳定
+                    </GlassBadge>
                   ) : (
-                    <GlassBadge className="bg-[#b7791f] text-white">实验性</GlassBadge>
+                    <GlassBadge className="bg-[#b7791f] text-white">
+                      实验性
+                    </GlassBadge>
                   )}
                 </div>
               </div>
@@ -518,5 +521,5 @@ export default function Page() {
       </Drawer>
       <GlassToaster aria-label="通知" />
     </main>
-  );
+  )
 }
