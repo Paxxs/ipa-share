@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { PopoverTrigger } from "@ui-sdk/react/popover";
 import {
   AlertCircle,
@@ -16,7 +22,6 @@ import {
   Tag,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
   Drawer,
   DrawerBody,
@@ -27,6 +32,7 @@ import {
 } from "@/components/ui/drawer";
 import {
   GlassBadge,
+  GlassCard,
   GlassButtonGroup,
   GlassButtonGroupItem,
   GlassButtonGroupSeparator,
@@ -77,6 +83,66 @@ function formatDate(value: string) {
     day: "numeric",
   }).format(new Date(value));
 }
+
+const cardColours = [
+  "#0a84ff",
+  "#ff6b3d",
+  "#30d158",
+  "#ff375f",
+  "#ffd60a",
+  "#bf5af2",
+];
+
+function ColourRow({
+  shift,
+  seconds,
+  reverse = false,
+}: {
+  shift: number;
+  seconds: number;
+  reverse?: boolean;
+}) {
+  const pills = [...cardColours, ...cardColours].map(
+    (_, index) => cardColours[(index + shift) % cardColours.length],
+  );
+
+  return (
+    <div
+      data-glass-marquee
+      className="flex w-max"
+      style={
+        {
+          "--glass-marquee-duration": `${seconds}s`,
+          animationDirection: reverse ? "reverse" : undefined,
+        } as CSSProperties
+      }
+    >
+      {[0, 1].map((half) => (
+        <div key={half} className="flex gap-3 pr-3">
+          {pills.map((colour, index) => (
+            <span
+              key={index}
+              className="h-12 w-24 shrink-0 rounded-full"
+              style={{ background: colour }}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const cardFadeImage = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 1" preserveAspectRatio="none"><linearGradient id="f"><stop offset="0" stop-opacity="0"/><stop offset=".1"/><stop offset=".9"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="100" height="1" fill="url(#f)"/></svg>',
+)}")`;
+const cardFade: CSSProperties = {
+  maskImage: cardFadeImage,
+  WebkitMaskImage: cardFadeImage,
+  maskSize: "100% 100%",
+  WebkitMaskSize: "100% 100%",
+  maskRepeat: "no-repeat",
+  WebkitMaskRepeat: "no-repeat",
+};
 
 export default function Page() {
   const [items, setItems] = useState<IpaRelease[]>([]);
@@ -208,28 +274,46 @@ export default function Page() {
               请你选择线路，选择对应的应用安装至您的设备
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-[#e7eaf0] bg-white px-4 py-3">
+          <div className="relative isolate flex min-h-[112px] items-center gap-3 overflow-hidden rounded-3xl px-2 py-3 sm:px-4">
+            <div
+              aria-hidden
+              className="absolute inset-0 flex flex-col justify-center gap-3 overflow-hidden"
+              style={cardFade}
+            >
+              <ColourRow shift={0} seconds={40} />
+              <ColourRow shift={3} seconds={48} reverse />
+            </div>
+            <GlassCard
+              live
+              role="group"
+              aria-label="可用版本"
+              className="relative flex min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4"
+            >
               <div className="text-[11px] text-[#8a94a3]">可用版本</div>
               <div className="mt-1 text-lg font-semibold">
                 {loading ? "—" : items.length}
               </div>
-            </div>
-            <div className="rounded-xl border border-[#e7eaf0] bg-white px-4 py-3">
+            </GlassCard>
+            <GlassCard
+              live
+              role="group"
+              aria-label="IPA 总大小"
+              className="relative flex min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4"
+            >
               <div className="text-[11px] text-[#8a94a3]">IPA 总大小</div>
               <div className="mt-1 text-lg font-semibold">
                 {loading ? "—" : totalSize}
               </div>
-            </div>
-            <Button
-              variant="outline"
-              size="icon"
+            </GlassCard>
+            <GlassButton
+              material="clear"
+              size="md"
+              className="relative w-10 !px-0"
               aria-label="刷新版本列表"
               onClick={() => void loadReleases()}
               disabled={loading}
-            >
-              <RefreshCw className={loading ? "animate-spin" : ""} />
-            </Button>
+              icon={<RefreshCw className={loading ? "animate-spin" : ""} />}
+            />
           </div>
         </div>
 
