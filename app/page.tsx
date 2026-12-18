@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowDownToLine,
@@ -14,30 +14,30 @@ import {
   Package,
   RefreshCw,
   Smartphone,
-} from "lucide-react"
+} from "lucide-react";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 
 type IpaRelease = {
-  assetId: number
-  assetName: string
-  downloadUrl: string
-  size: number
-  releaseId: number
-  releaseName: string
-  tagName: string
-  publishedAt: string
-  body: string
-  bundleId: string | null
-  version: string | null
-  metadataReady: boolean
-}
+  assetId: number;
+  assetName: string;
+  downloadUrl: string;
+  size: number;
+  releaseId: number;
+  releaseName: string;
+  tagName: string;
+  publishedAt: string;
+  body: string;
+  bundleId: string | null;
+  version: string | null;
+  metadataReady: boolean;
+};
 
-type ApiResult = { items: IpaRelease[]; error?: string }
+type ApiResult = { items: IpaRelease[]; error?: string };
 
 function formatSize(bytes: number) {
-  if (bytes === 0) return "0 MB"
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+  if (bytes === 0) return "0 MB";
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
 function formatDate(value: string) {
@@ -45,79 +45,81 @@ function formatDate(value: string) {
     year: "numeric",
     month: "short",
     day: "numeric",
-  }).format(new Date(value))
+  }).format(new Date(value));
 }
 
 function InstallLink({ item }: { item: IpaRelease }) {
-  const href = `/api/releases/${item.releaseId}/manifest?assetId=${item.assetId}`
+  const href = `/api/releases/${item.releaseId}/manifest?assetId=${item.assetId}`;
   return (
     <button
       type="button"
       className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
       onClick={() => {
-        const manifestUrl = new URL(href, window.location.origin).toString()
-        window.location.href = `itms-services://?action=download-manifest&url=${encodeURIComponent(manifestUrl)}`
+        const manifestUrl = new URL(href, window.location.origin).toString();
+        window.location.href = `itms-services://?action=download-manifest&url=${encodeURIComponent(manifestUrl)}`;
       }}
       aria-label={`安装 ${item.releaseName}`}
     >
       <Smartphone aria-hidden="true" size={16} />
       安装
     </button>
-  )
+  );
 }
 
 export default function Page() {
-  const [items, setItems] = useState<IpaRelease[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [source, setSource] = useState<"global" | "china" | "china2">("global")
-  const [expanded, setExpanded] = useState<number | null>(null)
+  const [items, setItems] = useState<IpaRelease[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [source, setSource] = useState<"global" | "china" | "china2">("global");
+  const [expanded, setExpanded] = useState<number | null>(null);
 
   async function loadReleases() {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     try {
-      const response = await fetch("/api/releases", { cache: "no-store" })
-      const payload = (await response.json()) as ApiResult
+      const response = await fetch("/api/releases", { cache: "no-store" });
+      const payload = (await response.json()) as ApiResult;
       if (!response.ok)
-        throw new Error(payload.error ?? "暂时无法读取 Releases")
-      setItems(payload.items)
+        throw new Error(payload.error ?? "暂时无法读取 Releases");
+      setItems(payload.items);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "暂时无法读取 Releases")
+      setError(
+        cause instanceof Error ? cause.message : "暂时无法读取 Releases",
+      );
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
   useEffect(() => {
-    let active = true
+    let active = true;
     fetch("/api/releases", { cache: "no-store" })
       .then(async (response) => {
-        const payload = (await response.json()) as ApiResult
+        const payload = (await response.json()) as ApiResult;
         if (!response.ok)
-          throw new Error(payload.error ?? "暂时无法读取 Releases")
+          throw new Error(payload.error ?? "暂时无法读取 Releases");
         if (active) {
-          setItems(payload.items)
-          setLoading(false)
+          setItems(payload.items);
+          setLoading(false);
         }
       })
       .catch((cause: unknown) => {
         if (active) {
           setError(
-            cause instanceof Error ? cause.message : "暂时无法读取 Releases"
-          )
-          setLoading(false)
+            cause instanceof Error ? cause.message : "暂时无法读取 Releases",
+          );
+          setLoading(false);
         }
-      })
+      });
     return () => {
-      active = false
-    }
-  }, [])
+      active = false;
+    };
+  }, []);
 
   const totalSize = useMemo(
     () => formatSize(items.reduce((sum, item) => sum + item.size, 0)),
-    [items]
-  )
+    [items],
+  );
 
   return (
     <main className="min-h-svh bg-[#f7f8fa] text-[#17202d]">
@@ -141,8 +143,8 @@ export default function Page() {
             target="_blank"
             rel="noreferrer"
           >
-            <CodeXml size={16} />
-            www.morfans.cn Blog
+            {/* <CodeXml size={16} /> */}
+            Dev Blog
             <ExternalLink size={13} />
           </a>
         </div>
@@ -267,11 +269,11 @@ export default function Page() {
           ) : null}
           {!loading &&
             items.map((item) => {
-              const id = `${item.releaseId}-${item.assetId}`
+              const id = `${item.releaseId}-${item.assetId}`;
               const assetHref =
                 source === "global"
                   ? item.downloadUrl
-                  : `/api/download?assetId=${item.assetId}&releaseId=${item.releaseId}&source=${source}`
+                  : `/api/download?assetId=${item.assetId}&releaseId=${item.releaseId}&source=${source}`;
               return (
                 <article
                   key={id}
@@ -324,7 +326,7 @@ export default function Page() {
                         aria-expanded={expanded === item.assetId}
                         onClick={() =>
                           setExpanded(
-                            expanded === item.assetId ? null : item.assetId
+                            expanded === item.assetId ? null : item.assetId,
                           )
                         }
                       >
@@ -373,7 +375,7 @@ export default function Page() {
                     </div>
                   ) : null}
                 </article>
-              )
+              );
             })}
         </div>
         <footer className="mt-8 flex flex-col gap-2 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between">
@@ -382,5 +384,5 @@ export default function Page() {
         </footer>
       </section>
     </main>
-  )
+  );
 }
