@@ -33,7 +33,7 @@ type IpaRelease = {
   metadataReady: boolean
 }
 
-type ApiResult = { items: IpaRelease[]; repository: string; error?: string }
+type ApiResult = { items: IpaRelease[]; error?: string }
 
 function formatSize(bytes: number) {
   if (bytes === 0) return "0 MB"
@@ -68,10 +68,9 @@ function InstallLink({ item }: { item: IpaRelease }) {
 
 export default function Page() {
   const [items, setItems] = useState<IpaRelease[]>([])
-  const [repository, setRepository] = useState("Paxxs/ipa-share")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [source, setSource] = useState<"global" | "china">("global")
+  const [source, setSource] = useState<"global" | "china" | "china2">("global")
   const [expanded, setExpanded] = useState<number | null>(null)
 
   async function loadReleases() {
@@ -83,7 +82,6 @@ export default function Page() {
       if (!response.ok)
         throw new Error(payload.error ?? "暂时无法读取 Releases")
       setItems(payload.items)
-      setRepository(payload.repository)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "暂时无法读取 Releases")
     } finally {
@@ -100,7 +98,6 @@ export default function Page() {
           throw new Error(payload.error ?? "暂时无法读取 Releases")
         if (active) {
           setItems(payload.items)
-          setRepository(payload.repository)
           setLoading(false)
         }
       })
@@ -129,23 +126,23 @@ export default function Page() {
           <a
             href="#top"
             className="flex items-center gap-3"
-            aria-label="IPA Share 首页"
+            aria-label="内部应用分发中心首页"
           >
             <span className="grid size-9 place-items-center rounded-xl bg-[#eaf1ff] text-[#2864dc]">
               <Package size={19} />
             </span>
             <span className="text-[15px] font-semibold tracking-[-0.02em]">
-              IPA Share
+              内部应用分发中心
             </span>
           </a>
           <a
             className="inline-flex items-center gap-2 text-sm text-[#697586] transition-colors hover:text-[#17202d]"
-            href={`https://github.com/${repository}/releases`}
+            href="https://www.morfans.cn"
             target="_blank"
             rel="noreferrer"
           >
             <CodeXml size={16} />
-            GitHub Releases
+            www.morfans.cn Blog
             <ExternalLink size={13} />
           </a>
         </div>
@@ -165,8 +162,7 @@ export default function Page() {
               应用，随时安装。
             </h1>
             <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#667085]">
-              从 GitHub Releases 获取已签名的 IPA，选择下载线路或直接安装到
-              iPhone。
+              请你选择线路，选择对应的应用安装至您的设备
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -215,11 +211,22 @@ export default function Page() {
                 实验性
               </span>
             </button>
+            <button
+              role="tab"
+              aria-selected={source === "china2"}
+              onClick={() => setSource("china2")}
+              className={`relative flex items-center gap-2 pb-3 text-sm font-medium transition-colors ${source === "china2" ? "text-[#245ed1] after:absolute after:inset-x-0 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-[#3974eb]" : "text-[#808a99] hover:text-[#344054]"}`}
+            >
+              中国线路 2
+              <span className="rounded bg-[#fff3dc] px-1.5 py-0.5 text-[10px] font-medium text-[#9a6a20]">
+                实验性
+              </span>
+            </button>
           </div>
           <p className="pb-3 text-xs text-[#939baa]">
             {source === "global"
-              ? "GitHub 官方下载，推荐海外网络"
-              : "公益代理可能不稳定或失效"}
+              ? "全球网络支持（不包含中国大陆），稳定"
+              : "实验性可能不稳定或失效"}
           </p>
         </div>
 
@@ -254,8 +261,7 @@ export default function Page() {
               <Package className="mx-auto text-[#9aa3b2]" size={28} />
               <p className="mt-3 font-medium">还没有可用的 IPA</p>
               <p className="mt-1 text-sm text-[#7b8492]">
-                在 {repository} 发布包含 .ipa 文件的 GitHub Release
-                后，这里会自动显示。
+                请等待管理员上传应用，上传之后这里会自动显示
               </p>
             </div>
           ) : null}
@@ -263,9 +269,9 @@ export default function Page() {
             items.map((item) => {
               const id = `${item.releaseId}-${item.assetId}`
               const assetHref =
-                source === "china"
-                  ? `/api/download?assetId=${item.assetId}&releaseId=${item.releaseId}&source=china`
-                  : item.downloadUrl
+                source === "global"
+                  ? item.downloadUrl
+                  : `/api/download?assetId=${item.assetId}&releaseId=${item.releaseId}&source=${source}`
               return (
                 <article
                   key={id}
@@ -371,19 +377,8 @@ export default function Page() {
             })}
         </div>
         <footer className="mt-8 flex flex-col gap-2 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            应用来自{" "}
-            <a
-              className="font-medium text-[#64748b] hover:underline"
-              href={`https://github.com/${repository}/releases`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {repository}
-            </a>{" "}
-            的公开 Releases
-          </span>
-          <span>中国线路为第三方公益代理，不保证可用性与隐私。</span>
+          <span>本站为内部用户分发所用</span>
+          <span>中国线路为第三方公益，不保证可用性与隐私。</span>
         </footer>
       </section>
     </main>
