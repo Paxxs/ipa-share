@@ -132,7 +132,7 @@ export default function Page() {
     if (!drawerOpen || !slideContainer.current) return;
     const slider = slideContainer.current.querySelector('[role="slider"]');
     if (!slider) return;
-    return pullPage(slider, "center");
+    return pullPage(slider, "bottom");
   }, [drawerOpen]);
 
   function beginInstall() {
@@ -144,7 +144,7 @@ export default function Page() {
       window.location.href = installUrl;
     };
     const control = slideContainer.current?.querySelector('[role="slider"]');
-    if (!control || !sweepPage({ ...sweepFrom(control, "center"), work, change })) {
+    if (!control || !sweepPage({ ...sweepFrom(control, "bottom"), work, change })) {
       void work.then(change);
     }
     setDrawerOpen(false);
