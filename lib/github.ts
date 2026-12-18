@@ -64,7 +64,7 @@ export async function listReleases(repository = getRepository()) {
   const [owner, name] = repository.split("/")
   const releases: GithubRelease[] = []
 
-  for (let page = 1; page <= 10; page += 1) {
+  for (let page = 1; ; page += 1) {
     const batch = await githubFetch<GithubRelease[]>(
       `/repos/${owner}/${name}/releases?per_page=100&page=${page}`
     )
