@@ -6,7 +6,6 @@ import {
   AlertCircle,
   CalendarDays,
   ExternalLink,
-  Github,
   HardDrive,
   Info,
   LoaderCircle,
@@ -232,9 +231,9 @@ export default function Page() {
   )
 
   return (
-    <main className="mx-auto min-h-svh max-w-[1840px] border-x border-[#e4e6e9] bg-[#fbfbfc] text-[#17202d] max-md:rounded-t-[2rem] max-md:border-t">
-      <header className="sticky top-0 z-40 border-b border-[#e4e6e9] bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/65">
-        <div className="mx-auto flex min-h-[68px] max-w-[1800px] items-center justify-between gap-4 px-5 md:min-h-[84px] md:px-8">
+    <main className="wireframe-shell text-[#17202d]">
+      <header className="sticky top-0 z-50 h-[130px] border-b border-[#e5e4e7] bg-white/60 backdrop-blur-xl supports-[backdrop-filter]:bg-white/50">
+        <div className="mx-auto flex h-full w-full items-center justify-between px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap))]">
           <a
             href="#top"
             className="flex shrink-0 items-center gap-3"
@@ -247,39 +246,7 @@ export default function Page() {
               APP·PRO
             </span>
           </a>
-          <nav
-            aria-label="主导航"
-            className="hidden items-center gap-1 rounded-full border border-[#e7e8eb] bg-white/80 p-1 shadow-[0_1px_3px_rgba(16,24,40,0.04)] md:flex"
-          >
-            <a
-              href="#apps"
-              className="rounded-full px-4 py-2 text-sm font-medium text-[#242832] transition-colors hover:bg-[#f4f5f6]"
-            >
-              应用列表
-            </a>
-            <a
-              href="#routes"
-              className="rounded-full px-4 py-2 text-sm text-[#707681] transition-colors hover:bg-[#f4f5f6] hover:text-[#242832]"
-            >
-              下载线路
-            </a>
-            <a
-              href="#about"
-              className="rounded-full px-4 py-2 text-sm text-[#707681] transition-colors hover:bg-[#f4f5f6] hover:text-[#242832]"
-            >
-              关于本站
-            </a>
-          </nav>
           <div className="flex shrink-0 items-center gap-2">
-            <a
-              className="grid size-9 place-items-center rounded-full text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a]"
-              href="https://github.com/Paxxs/ipa-share/releases"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub Releases"
-            >
-              <Github size={19} />
-            </a>
             <a
               className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] sm:inline-flex"
               href="https://www.morfans.cn"
@@ -301,6 +268,16 @@ export default function Page() {
             </button>
           </div>
         </div>
+        <span
+          aria-hidden
+          className="wireframe-header-rail wireframe-header-rail--left"
+        />
+        <span
+          aria-hidden
+          className="wireframe-header-rail wireframe-header-rail--right"
+        />
+        <span aria-hidden className="wireframe-node wireframe-node--left" />
+        <span aria-hidden className="wireframe-node wireframe-node--right" />
         {navOpen ? (
           <nav
             id="mobile-navigation"
@@ -342,7 +319,7 @@ export default function Page() {
 
       <section
         id="top"
-        className="mx-auto max-w-6xl px-5 pt-12 pb-10 md:px-8 md:pt-16"
+        className="mx-auto w-full px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap))] pt-5 pb-10 md:pt-[94px]"
       >
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>

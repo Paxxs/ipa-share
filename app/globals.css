@@ -130,3 +130,85 @@
     @apply font-sans;
     }
 }
+
+.wireframe-shell {
+  --wireframe-rail: 50px;
+  --wireframe-content-gap: 48px;
+  position: relative;
+  isolation: isolate;
+  width: calc(100% - 16px);
+  min-height: calc(100svh - 16px);
+  margin: 16px auto 0;
+  border: 1px solid #d2d0d2;
+  border-bottom: 0;
+  border-radius: 30px 30px 0 0;
+  background: #fcfbfd;
+}
+
+.wireframe-shell::before,
+.wireframe-shell::after {
+  position: absolute;
+  z-index: 40;
+  inset-block: 0;
+  width: 1px;
+  background: #e5e4e7;
+  content: "";
+  pointer-events: none;
+}
+
+.wireframe-shell::before {
+  left: var(--wireframe-rail);
+}
+
+.wireframe-shell::after {
+  right: var(--wireframe-rail);
+}
+
+.wireframe-node {
+  position: absolute;
+  z-index: 2;
+  bottom: -8px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #c9cbd0;
+  border-radius: 5px;
+  background: #fcfbfd;
+  box-shadow: inset 0 0 0 2px #f7f7f8;
+  pointer-events: none;
+}
+
+.wireframe-header-rail {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 1px;
+  background: #e5e4e7;
+  pointer-events: none;
+}
+
+.wireframe-header-rail--left {
+  left: var(--wireframe-rail);
+}
+
+.wireframe-header-rail--right {
+  right: var(--wireframe-rail);
+}
+
+.wireframe-node--left {
+  left: calc(var(--wireframe-rail) - 8px);
+}
+
+.wireframe-node--right {
+  right: calc(var(--wireframe-rail) - 8px);
+}
+
+@media (max-width: 767px) {
+  .wireframe-shell {
+    --wireframe-rail: 32px;
+    --wireframe-content-gap: 35px;
+    width: 100%;
+    min-height: 100svh;
+    margin-top: 0;
+    border-radius: 28px 28px 0 0;
+  }
+}

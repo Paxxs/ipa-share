@@ -32,7 +32,7 @@ export default function RootLayout({
         inter.variable
       )}
     >
-      <body>
+      <body className="bg-[#e7e2df]">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
