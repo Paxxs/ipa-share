@@ -13,6 +13,7 @@ import {
   PackageOpen,
   RefreshCw,
   Smartphone,
+  BoxDashed,
   Tag,
 } from "lucide-react"
 
@@ -239,7 +240,7 @@ export default function Page() {
               <Package size={19} />
             </span>
             <span className="text-[15px] font-semibold tracking-[-0.02em]">
-              内部应用分发中心
+              APP·PRO
             </span>
           </a>
           <a
@@ -248,7 +249,7 @@ export default function Page() {
             target="_blank"
             rel="noreferrer"
           >
-            www.morfans.cn Blog
+            Dev Blog
             <ExternalLink size={13} />
           </a>
         </div>
@@ -332,8 +333,8 @@ export default function Page() {
           />
           <p className="text-xs text-[#939baa]">
             {source === "global"
-              ? "全球网络支持（不包含中国大陆），稳定"
-              : "实验性可能不稳定或失效"}
+              ? "全球范围网络支持（中国大陆不在全球范围）"
+              : "中国大陆线路为实验性，可能不稳定或失效"}
           </p>
         </div>
 
@@ -360,7 +361,7 @@ export default function Page() {
           {loading ? (
             <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#e7eaf0] bg-white py-16 text-sm text-[#778293]">
               <LoaderCircle size={17} className="animate-spin" />
-              正在获取 GitHub Releases…
+              正在获取 Releases…
             </div>
           ) : null}
           {!loading && !error && items.length === 0 ? (
@@ -378,11 +379,11 @@ export default function Page() {
               const displayName = item.displayName || item.releaseName
               return (
                 <article key={id}>
-                  <Card className="overflow-hidden border-[#e7eaf0] bg-white py-0 shadow-none transition-shadow hover:shadow-[0_8px_30px_rgba(26,45,79,0.05)]">
+                  <Card className="overflow-hidden border-[#e7eaf0] bg-white py-0 transition-shadow hover:shadow-[0_8px_30px_rgba(26,45,79,0.05)]">
                     <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                       <div className="flex min-w-0 items-start gap-4">
                         <div className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-[#eff4ff] text-[#4675d8]">
-                          <Smartphone size={21} />
+                          <BoxDashed size={21} />
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
@@ -447,7 +448,7 @@ export default function Page() {
                           <GlassPopoverContent align="end">
                             <GlassPopoverTitle>应用包名</GlassPopoverTitle>
                             <GlassPopoverDescription className="font-mono break-all">
-                              {item.bundleId || "等待 IPA 元数据解析"}
+                              {item.bundleId || "等待应用元数据解析"}
                             </GlassPopoverDescription>
                             <GlassPopoverClose>关闭</GlassPopoverClose>
                           </GlassPopoverContent>
@@ -519,7 +520,7 @@ export default function Page() {
           </DrawerBody>
         </DrawerContent>
       </Drawer>
-      <GlassToaster aria-label="通知" />
+      <GlassToaster side="bottom" aria-label="通知" />
     </main>
   )
 }

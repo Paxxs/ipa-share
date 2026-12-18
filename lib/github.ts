@@ -53,7 +53,7 @@ export async function githubFetch<T>(
     const detail =
       response.status === 404
         ? "仓库或 Releases 不存在，或仓库为私有且未配置 GITHUB_TOKEN。"
-        : `GitHub API 返回 ${response.status}。`
+        : `Repo API 返回 ${response.status}。`
     throw new Error(detail)
   }
 
