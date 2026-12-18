@@ -48,6 +48,7 @@
 }
 
 :root {
+    color-scheme: light;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -83,6 +84,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);
@@ -134,15 +136,22 @@
 .wireframe-shell {
   --wireframe-rail: 50px;
   --wireframe-content-gap: 48px;
+  --wireframe-surface: #fcfbfd;
+  --wireframe-line: #e5e4e7;
+  --wireframe-node-border: #c9cbd0;
+  --wireframe-node-shadow: #f7f7f8;
   position: relative;
   isolation: isolate;
-  width: calc(100% - 16px);
-  min-height: calc(100svh - 16px);
-  margin: 16px auto 0;
-  border: 1px solid #d2d0d2;
-  border-bottom: 0;
-  border-radius: 30px 30px 0 0;
-  background: #fcfbfd;
+  width: 100%;
+  min-height: 100svh;
+  background: var(--wireframe-surface);
+}
+
+.dark .wireframe-shell {
+  --wireframe-surface: #111318;
+  --wireframe-line: #30333a;
+  --wireframe-node-border: #454a54;
+  --wireframe-node-shadow: #1a1d23;
 }
 
 .wireframe-shell::before,
@@ -151,7 +160,7 @@
   z-index: 40;
   inset-block: 0;
   width: 1px;
-  background: #e5e4e7;
+  background: var(--wireframe-line);
   content: "";
   pointer-events: none;
 }
@@ -170,10 +179,10 @@
   bottom: -8px;
   width: 16px;
   height: 16px;
-  border: 1px solid #c9cbd0;
+  border: 1px solid var(--wireframe-node-border);
   border-radius: 5px;
-  background: #fcfbfd;
-  box-shadow: inset 0 0 0 2px #f7f7f8;
+  background: var(--wireframe-surface);
+  box-shadow: inset 0 0 0 2px var(--wireframe-node-shadow);
   pointer-events: none;
 }
 
@@ -182,7 +191,7 @@
   z-index: 1;
   inset-block: 0;
   width: 1px;
-  background: #e5e4e7;
+  background: var(--wireframe-line);
   pointer-events: none;
 }
 
@@ -209,6 +218,5 @@
     width: 100%;
     min-height: 100svh;
     margin-top: 0;
-    border-radius: 28px 28px 0 0;
   }
 }

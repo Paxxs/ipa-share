@@ -231,15 +231,15 @@ export default function Page() {
   )
 
   return (
-    <main className="wireframe-shell text-[#17202d]">
-      <header className="sticky top-0 z-50 h-[130px] border-b border-[#e5e4e7] bg-white/60 backdrop-blur-xl supports-[backdrop-filter]:bg-white/50">
+    <main className="wireframe-shell text-[#17202d] dark:text-[#eef0f4]">
+      <header className="sticky top-0 z-50 h-[130px] border-b border-[#e5e4e7] bg-white/60 backdrop-blur-xl supports-[backdrop-filter]:bg-white/50 dark:border-[#30333a] dark:bg-[#111318]/75 dark:supports-[backdrop-filter]:bg-[#111318]/65">
         <div className="mx-auto flex h-full w-full items-center justify-between px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap))]">
           <a
             href="#top"
             className="flex shrink-0 items-center gap-3"
             aria-label="内部应用分发中心首页"
           >
-            <span className="grid size-9 place-items-center rounded-lg border border-[#e3e5e8] bg-white text-[#252932]">
+            <span className="grid size-9 place-items-center rounded-lg border border-[#e3e5e8] bg-white text-[#252932] dark:border-[#41454e] dark:bg-[#20232a] dark:text-[#eef0f4]">
               <Package size={18} strokeWidth={1.7} />
             </span>
             <span className="text-[15px] font-semibold tracking-[-0.03em]">
@@ -248,7 +248,7 @@ export default function Page() {
           </a>
           <div className="flex shrink-0 items-center gap-2">
             <a
-              className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] sm:inline-flex"
+              className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] sm:inline-flex dark:text-[#a5aab5] dark:hover:bg-white/[0.08] dark:hover:text-white"
               href="https://www.morfans.cn"
               target="_blank"
               rel="noreferrer"
@@ -258,7 +258,7 @@ export default function Page() {
             </a>
             <button
               type="button"
-              className="grid size-9 place-items-center rounded-full text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] md:hidden"
+              className="grid size-9 place-items-center rounded-full text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] md:hidden dark:text-[#a5aab5] dark:hover:bg-white/[0.08] dark:hover:text-white"
               aria-label={navOpen ? "关闭导航菜单" : "打开导航菜单"}
               aria-expanded={navOpen}
               aria-controls="mobile-navigation"
@@ -282,34 +282,13 @@ export default function Page() {
           <nav
             id="mobile-navigation"
             aria-label="移动端主导航"
-            className="grid gap-1 border-t border-[#e8e9ec] bg-white/80 px-5 py-3 backdrop-blur-xl md:hidden"
+            className="grid gap-1 border-t border-[#e8e9ec] bg-white/80 px-5 py-3 backdrop-blur-xl md:hidden dark:border-[#30333a] dark:bg-[#171a20]/95"
           >
-            <a
-              href="#apps"
-              onClick={() => setNavOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04]"
-            >
-              应用列表
-            </a>
-            <a
-              href="#routes"
-              onClick={() => setNavOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04]"
-            >
-              下载线路
-            </a>
-            <a
-              href="#about"
-              onClick={() => setNavOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04]"
-            >
-              关于本站
-            </a>
             <a
               href="https://www.morfans.cn"
               target="_blank"
               rel="noreferrer"
-              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04]"
+              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04] dark:text-[#e3e6ec] dark:hover:bg-white/[0.08]"
             >
               Dev Blog
             </a>
@@ -323,14 +302,14 @@ export default function Page() {
       >
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#dce7ff] bg-white px-3 py-1.5 text-xs font-medium text-[#3464bf]">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#dce7ff] bg-white px-3 py-1.5 text-xs font-medium text-[#3464bf] dark:border-[#304a75] dark:bg-[#1b2433] dark:text-[#9bbcff]">
               <span className="size-1.5 rounded-full bg-[#4b82ed]" />
-              iOS 应用分发
+              By SuperPaxos
             </div>
             <h1 className="text-3xl font-semibold tracking-[-0.04em] md:text-[42px]">
-              应用，随时安装。
+              APP·PRO 内部应用分发中心
             </h1>
-            <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#667085]">
+            <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#667085] dark:text-[#a0a7b4]">
               请你选择线路，选择对应的应用安装至您的设备
             </p>
           </div>
@@ -349,7 +328,7 @@ export default function Page() {
               aria-label="可用版本"
               className="relative flex h-[76px] min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:h-[84px] sm:p-4 md:h-24"
             >
-              <div className="text-[11px] whitespace-nowrap text-[#8a94a3]">
+              <div className="text-[11px] whitespace-nowrap text-[#8a94a3] dark:text-[#adb4c0]">
                 可用版本
               </div>
               <div className="mt-1 text-lg font-semibold">
@@ -362,7 +341,7 @@ export default function Page() {
               aria-label="IPA 总大小"
               className="relative flex h-[76px] min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:h-[84px] sm:p-4 md:h-24"
             >
-              <div className="text-[11px] whitespace-nowrap text-[#8a94a3]">
+              <div className="text-[11px] whitespace-nowrap text-[#8a94a3] dark:text-[#adb4c0]">
                 IPA 总大小
               </div>
               <div className="mt-1 text-lg font-semibold">
@@ -383,7 +362,7 @@ export default function Page() {
 
         <div
           id="routes"
-          className="mt-10 flex scroll-mt-28 flex-col gap-4 border-b border-[#e5e8ed] pb-4 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-10 flex scroll-mt-28 flex-col gap-4 border-b border-[#e5e8ed] pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#30333a]"
         >
           <GlassTabs
             aria-label="选择安装线路"
@@ -396,22 +375,22 @@ export default function Page() {
               { value: "china2", label: "中国线路" },
             ]}
           />
-          <p className="text-xs text-[#939baa]">
+          <p className="text-xs text-[#939baa] dark:text-[#9da5b3]">
             {source === "global"
-              ? "全球范围网络支持（中国大陆不在全球范围）"
+              ? "全球范围的网络支持（注：中国大陆不在全球范围）"
               : "中国大陆线路为实验性，可能不稳定或失效"}
           </p>
         </div>
 
         {error ? (
           <div
-            className="mt-8 flex items-start gap-3 rounded-xl border border-[#f1d1d1] bg-white p-5 text-sm text-[#a33b3b]"
+            className="mt-8 flex items-start gap-3 rounded-xl border border-[#f1d1d1] bg-white p-5 text-sm text-[#a33b3b] dark:border-[#633b42] dark:bg-[#261a1e] dark:text-[#ffaaaa]"
             role="alert"
           >
             <AlertCircle size={18} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-medium">无法加载应用列表</p>
-              <p className="mt-1 text-[#7d6262]">{error}</p>
+              <p className="mt-1 text-[#7d6262] dark:text-[#d8a5aa]">{error}</p>
               <button
                 className="mt-3 font-medium underline underline-offset-4"
                 onClick={() => void loadReleases()}
@@ -424,16 +403,19 @@ export default function Page() {
 
         <div id="apps" className="mt-5 flex scroll-mt-28 flex-col gap-3">
           {loading ? (
-            <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#e7eaf0] bg-white py-16 text-sm text-[#778293]">
+            <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#e7eaf0] bg-white py-16 text-sm text-[#778293] dark:border-[#303640] dark:bg-[#191c22] dark:text-[#a5adba]">
               <LoaderCircle size={17} className="animate-spin" />
               正在获取 Releases…
             </div>
           ) : null}
           {!loading && !error && items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#d9dee7] bg-white px-6 py-16 text-center">
-              <Package className="mx-auto text-[#9aa3b2]" size={28} />
+            <div className="rounded-2xl border border-dashed border-[#d9dee7] bg-white px-6 py-16 text-center dark:border-[#353a44] dark:bg-[#191c22]">
+              <Package
+                className="mx-auto text-[#9aa3b2] dark:text-[#929baa]"
+                size={28}
+              />
               <p className="mt-3 font-medium">还没有可用的 IPA</p>
-              <p className="mt-1 text-sm text-[#7b8492]">
+              <p className="mt-1 text-sm text-[#7b8492] dark:text-[#a5adba]">
                 请等待管理员上传应用，上传之后这里会自动显示
               </p>
             </div>
@@ -444,10 +426,10 @@ export default function Page() {
               const displayName = item.displayName || item.releaseName
               return (
                 <article key={id}>
-                  <Card className="overflow-hidden border-[#e7eaf0] bg-white py-0 transition-shadow hover:shadow-[0_8px_30px_rgba(26,45,79,0.05)]">
+                  <Card className="overflow-hidden border-[#e7eaf0] bg-white py-0 transition-shadow hover:shadow-[0_8px_30px_rgba(26,45,79,0.05)] dark:border-[#303640] dark:bg-[#191c22] dark:hover:shadow-[0_8px_30px_rgba(0,0,0,0.25)]">
                     <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                       <div className="flex min-w-0 items-start gap-4">
-                        <div className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-[#eff4ff] text-[#4675d8]">
+                        <div className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-[#eff4ff] text-[#4675d8] dark:bg-[#202b3e] dark:text-[#9bbcff]">
                           <BoxDashed size={21} />
                         </div>
                         <div className="min-w-0">
@@ -455,11 +437,11 @@ export default function Page() {
                             <h2 className="truncate text-[16px] font-semibold tracking-[-0.02em]">
                               {displayName}
                             </h2>
-                            <span className="rounded-md bg-[#f0f3f7] px-2 py-0.5 font-mono text-[11px] text-[#697586]">
+                            <span className="rounded-md bg-[#f0f3f7] px-2 py-0.5 font-mono text-[11px] text-[#697586] dark:bg-[#292e37] dark:text-[#c0c7d2]">
                               {item.version ? `v${item.version}` : item.tagName}
                             </span>
                           </div>
-                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#86909f]">
+                          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#86909f] dark:text-[#a4acb9]">
                             <span className="inline-flex items-center gap-1">
                               <CalendarDays size={13} />
                               {formatDate(item.publishedAt)}
@@ -477,12 +459,12 @@ export default function Page() {
                               {item.tagName}
                             </span>
                           </div>
-                          <p className="mt-2 truncate text-xs text-[#9aa3b1]">
+                          <p className="mt-2 truncate text-xs text-[#9aa3b1] dark:text-[#929baa]">
                             {item.assetName}
                           </p>
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2 pl-16 sm:pl-0">
+                      <div className="flex shrink-0 items-center justify-end gap-2 pl-16 sm:justify-start sm:pl-0">
                         <GlassPopover>
                           <GlassButtonGroup
                             aria-label={`${displayName} 操作`}
@@ -527,7 +509,7 @@ export default function Page() {
         </div>
         <footer
           id="about"
-          className="mt-8 flex scroll-mt-28 flex-col gap-2 border-t border-[#e5e7ea] pt-5 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between"
+          className="mt-8 flex scroll-mt-28 flex-col gap-2 border-t border-[#e5e7ea] pt-5 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between dark:border-[#30333a] dark:text-[#969eaa]"
         >
           <span>本站为内部用户分发所用</span>
           <span>中国线路为第三方公益，不保证可用性与隐私。</span>
@@ -539,19 +521,19 @@ export default function Page() {
             <DrawerTitle className="text-xl font-semibold">
               仅限内部成员安装
             </DrawerTitle>
-            <DrawerDescription className="mx-auto max-w-md text-sm leading-6 text-[#667085]">
+            <DrawerDescription className="mx-auto max-w-md text-sm leading-6 text-[#667085] dark:text-[#a0a7b4]">
               本应用仅供内部成员使用。非内部成员无法完成安装，请确认您符合使用资格后继续。
             </DrawerDescription>
           </DrawerHeader>
           <DrawerBody className="mx-auto w-full max-w-xl">
             {installItem ? (
-              <div className="rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4">
+              <div className="rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4 dark:border-[#303640] dark:bg-[#1d222b]">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-[#17202d]">
+                    <p className="truncate font-semibold text-[#17202d] dark:text-[#eef0f4]">
                       {installItem.displayName || installItem.releaseName}
                     </p>
-                    <p className="mt-1 truncate text-xs text-[#778293]">
+                    <p className="mt-1 truncate text-xs text-[#778293] dark:text-[#a5adba]">
                       {installItem.version
                         ? `v${installItem.version}`
                         : installItem.tagName}
@@ -559,11 +541,11 @@ export default function Page() {
                   </div>
                   {source === "global" ? (
                     <GlassBadge className="bg-[#2864dc] text-white">
-                      稳定
+                      稳定线路
                     </GlassBadge>
                   ) : (
                     <GlassBadge className="bg-[#b7791f] text-white">
-                      实验性
+                      实验性线路
                     </GlassBadge>
                   )}
                 </div>

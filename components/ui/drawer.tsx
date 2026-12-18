@@ -20,13 +20,13 @@ function DrawerContent({
       <DrawerPrimitive.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
         <DrawerPrimitive.Popup
           className={cn(
-            "relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-t-3xl border border-[#e6eaf1] bg-white text-[#17202d] shadow-2xl outline-none transition-transform duration-300 data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full",
+            "relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-t-3xl border border-[#e6eaf1] bg-white text-[#17202d] shadow-2xl outline-none transition-transform duration-300 data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full dark:border-[#343943] dark:bg-[#191c22] dark:text-[#eef0f4]",
             className
           )}
           {...props}
         >
           <div className="mx-auto mt-2 mb-1 flex h-7 w-16 cursor-grab items-center justify-center active:cursor-grabbing">
-            <div className="h-1.5 w-12 rounded-full bg-[#d8dde5]" />
+            <div className="h-1.5 w-12 rounded-full bg-[#d8dde5] dark:bg-[#454b56]" />
           </div>
           <DrawerPrimitive.Content
             data-base-ui-swipe-ignore=""
