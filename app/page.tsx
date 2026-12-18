@@ -1,19 +1,391 @@
+"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import {
+  AlertCircle,
+  ArrowDownToLine,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CodeXml,
+  Download,
+  ExternalLink,
+  LoaderCircle,
+  Package,
+  RefreshCw,
+  Smartphone,
+} from "lucide-react"
+
 import { Button } from "@/components/ui/button"
 
-export default function Page() {
+type IpaRelease = {
+  assetId: number
+  assetName: string
+  downloadUrl: string
+  size: number
+  releaseId: number
+  releaseName: string
+  tagName: string
+  publishedAt: string
+  body: string
+  bundleId: string | null
+  version: string | null
+  metadataReady: boolean
+}
+
+type ApiResult = { items: IpaRelease[]; repository: string; error?: string }
+
+function formatSize(bytes: number) {
+  if (bytes === 0) return "0 MB"
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(new Date(value))
+}
+
+function InstallLink({ item }: { item: IpaRelease }) {
+  const href = `/api/releases/${item.releaseId}/manifest?assetId=${item.assetId}`
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+    <button
+      type="button"
+      className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+      onClick={() => {
+        const manifestUrl = new URL(href, window.location.origin).toString()
+        window.location.href = `itms-services://?action=download-manifest&url=${encodeURIComponent(manifestUrl)}`
+      }}
+      aria-label={`安装 ${item.releaseName}`}
+    >
+      <Smartphone aria-hidden="true" size={16} />
+      安装
+    </button>
+  )
+}
+
+export default function Page() {
+  const [items, setItems] = useState<IpaRelease[]>([])
+  const [repository, setRepository] = useState("Paxxs/ipa-share")
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [source, setSource] = useState<"global" | "china">("global")
+  const [expanded, setExpanded] = useState<number | null>(null)
+
+  async function loadReleases() {
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch("/api/releases", { cache: "no-store" })
+      const payload = (await response.json()) as ApiResult
+      if (!response.ok)
+        throw new Error(payload.error ?? "暂时无法读取 Releases")
+      setItems(payload.items)
+      setRepository(payload.repository)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "暂时无法读取 Releases")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    let active = true
+    fetch("/api/releases", { cache: "no-store" })
+      .then(async (response) => {
+        const payload = (await response.json()) as ApiResult
+        if (!response.ok)
+          throw new Error(payload.error ?? "暂时无法读取 Releases")
+        if (active) {
+          setItems(payload.items)
+          setRepository(payload.repository)
+          setLoading(false)
+        }
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setError(
+            cause instanceof Error ? cause.message : "暂时无法读取 Releases"
+          )
+          setLoading(false)
+        }
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const totalSize = useMemo(
+    () => formatSize(items.reduce((sum, item) => sum + item.size, 0)),
+    [items]
+  )
+
+  return (
+    <main className="min-h-svh bg-[#f7f8fa] text-[#17202d]">
+      <header className="border-b border-[#e8ebef] bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
+          <a
+            href="#top"
+            className="flex items-center gap-3"
+            aria-label="IPA Share 首页"
+          >
+            <span className="grid size-9 place-items-center rounded-xl bg-[#eaf1ff] text-[#2864dc]">
+              <Package size={19} />
+            </span>
+            <span className="text-[15px] font-semibold tracking-[-0.02em]">
+              IPA Share
+            </span>
+          </a>
+          <a
+            className="inline-flex items-center gap-2 text-sm text-[#697586] transition-colors hover:text-[#17202d]"
+            href={`https://github.com/${repository}/releases`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <CodeXml size={16} />
+            GitHub Releases
+            <ExternalLink size={13} />
+          </a>
         </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
+      </header>
+
+      <section
+        id="top"
+        className="mx-auto max-w-6xl px-5 pt-12 pb-10 md:px-8 md:pt-16"
+      >
+        <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div>
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#dce7ff] bg-white px-3 py-1.5 text-xs font-medium text-[#3464bf]">
+              <span className="size-1.5 rounded-full bg-[#4b82ed]" />
+              iOS 应用分发
+            </div>
+            <h1 className="text-3xl font-semibold tracking-[-0.04em] md:text-[42px]">
+              应用，随时安装。
+            </h1>
+            <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#667085]">
+              从 GitHub Releases 获取已签名的 IPA，选择下载线路或直接安装到
+              iPhone。
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl border border-[#e7eaf0] bg-white px-4 py-3">
+              <div className="text-[11px] text-[#8a94a3]">可用版本</div>
+              <div className="mt-1 text-lg font-semibold">
+                {loading ? "—" : items.length}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#e7eaf0] bg-white px-4 py-3">
+              <div className="text-[11px] text-[#8a94a3]">IPA 总大小</div>
+              <div className="mt-1 text-lg font-semibold">
+                {loading ? "—" : totalSize}
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="刷新版本列表"
+              onClick={() => void loadReleases()}
+              disabled={loading}
+            >
+              <RefreshCw className={loading ? "animate-spin" : ""} />
+            </Button>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <div className="mt-10 flex flex-col gap-4 border-b border-[#e5e8ed] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-7" role="tablist" aria-label="下载地区">
+            <button
+              role="tab"
+              aria-selected={source === "global"}
+              onClick={() => setSource("global")}
+              className={`relative pb-3 text-sm font-medium transition-colors ${source === "global" ? "text-[#245ed1] after:absolute after:inset-x-0 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-[#3974eb]" : "text-[#808a99] hover:text-[#344054]"}`}
+            >
+              全球线路
+            </button>
+            <button
+              role="tab"
+              aria-selected={source === "china"}
+              onClick={() => setSource("china")}
+              className={`relative flex items-center gap-2 pb-3 text-sm font-medium transition-colors ${source === "china" ? "text-[#245ed1] after:absolute after:inset-x-0 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-[#3974eb]" : "text-[#808a99] hover:text-[#344054]"}`}
+            >
+              中国线路
+              <span className="rounded bg-[#fff3dc] px-1.5 py-0.5 text-[10px] font-medium text-[#9a6a20]">
+                实验性
+              </span>
+            </button>
+          </div>
+          <p className="pb-3 text-xs text-[#939baa]">
+            {source === "global"
+              ? "GitHub 官方下载，推荐海外网络"
+              : "公益代理可能不稳定或失效"}
+          </p>
+        </div>
+
+        {error ? (
+          <div
+            className="mt-8 flex items-start gap-3 rounded-xl border border-[#f1d1d1] bg-white p-5 text-sm text-[#a33b3b]"
+            role="alert"
+          >
+            <AlertCircle size={18} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="font-medium">无法加载应用列表</p>
+              <p className="mt-1 text-[#7d6262]">{error}</p>
+              <button
+                className="mt-3 font-medium underline underline-offset-4"
+                onClick={() => void loadReleases()}
+              >
+                重试
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="mt-5 flex flex-col gap-3">
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#e7eaf0] bg-white py-16 text-sm text-[#778293]">
+              <LoaderCircle size={17} className="animate-spin" />
+              正在获取 GitHub Releases…
+            </div>
+          ) : null}
+          {!loading && !error && items.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-[#d9dee7] bg-white px-6 py-16 text-center">
+              <Package className="mx-auto text-[#9aa3b2]" size={28} />
+              <p className="mt-3 font-medium">还没有可用的 IPA</p>
+              <p className="mt-1 text-sm text-[#7b8492]">
+                在 {repository} 发布包含 .ipa 文件的 GitHub Release
+                后，这里会自动显示。
+              </p>
+            </div>
+          ) : null}
+          {!loading &&
+            items.map((item) => {
+              const id = `${item.releaseId}-${item.assetId}`
+              const assetHref =
+                source === "china"
+                  ? `/api/download?assetId=${item.assetId}&releaseId=${item.releaseId}&source=china`
+                  : item.downloadUrl
+              return (
+                <article
+                  key={id}
+                  className="overflow-hidden rounded-2xl border border-[#e7eaf0] bg-white transition-shadow hover:shadow-[0_8px_30px_rgba(26,45,79,0.05)]"
+                >
+                  <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                    <div className="flex min-w-0 items-start gap-4">
+                      <div className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-[#eff4ff] text-[#4675d8]">
+                        <Smartphone size={21} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="truncate text-[16px] font-semibold tracking-[-0.02em]">
+                            {item.releaseName}
+                          </h2>
+                          <span className="rounded-md bg-[#f0f3f7] px-2 py-0.5 font-mono text-[11px] text-[#697586]">
+                            {item.tagName}
+                          </span>
+                        </div>
+                        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#86909f]">
+                          <span>
+                            {item.version ? `v${item.version}` : item.tagName}
+                          </span>
+                          <span className="size-1 rounded-full bg-[#c5cbd4]" />
+                          <span>{formatDate(item.publishedAt)}</span>
+                          <span className="size-1 rounded-full bg-[#c5cbd4]" />
+                          <span>{formatSize(item.size)}</span>
+                        </div>
+                        <p className="mt-2 truncate text-xs text-[#9aa3b1]">
+                          {item.assetName}
+                          {item.bundleId ? ` · ${item.bundleId}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2 pl-16 sm:pl-0">
+                      <InstallLink item={item} />
+                      <a
+                        href={assetHref}
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#e1e5eb] bg-white px-3 text-sm font-medium text-[#425064] transition-colors hover:bg-[#f7f8fa]"
+                        aria-label={`下载 ${item.releaseName}`}
+                      >
+                        <Download size={16} />
+                        <span className="hidden sm:inline">下载 IPA</span>
+                      </a>
+                      <button
+                        className="grid size-10 place-items-center rounded-md border border-[#e1e5eb] text-[#788394] hover:bg-[#f7f8fa]"
+                        aria-label={
+                          expanded === item.assetId ? "收起详情" : "展开详情"
+                        }
+                        aria-expanded={expanded === item.assetId}
+                        onClick={() =>
+                          setExpanded(
+                            expanded === item.assetId ? null : item.assetId
+                          )
+                        }
+                      >
+                        {expanded === item.assetId ? (
+                          <ChevronUp size={16} />
+                        ) : (
+                          <ChevronDown size={16} />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  {expanded === item.assetId ? (
+                    <div className="flex flex-col gap-3 border-t border-[#edf0f4] bg-[#fbfcfd] px-5 py-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                      <div>
+                        <span className="text-[#8791a0]">安装包</span>
+                        <p className="mt-1 font-mono break-all text-[#485467]">
+                          {item.assetName}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span
+                          className={
+                            item.metadataReady
+                              ? "inline-flex items-center gap-1.5 text-[#25815b]"
+                              : "inline-flex items-center gap-1.5 text-[#a07323]"
+                          }
+                        >
+                          {item.metadataReady ? (
+                            <Check size={14} />
+                          ) : (
+                            <AlertCircle size={14} />
+                          )}
+                          {item.metadataReady
+                            ? "已解析应用信息"
+                            : "等待 Release 工作流解析"}
+                        </span>
+                        <a
+                          href={assetHref}
+                          className="inline-flex items-center gap-1.5 font-medium text-[#4169b5] hover:underline"
+                          download
+                        >
+                          <ArrowDownToLine size={14} />
+                          选择的线路下载
+                        </a>
+                      </div>
+                    </div>
+                  ) : null}
+                </article>
+              )
+            })}
+        </div>
+        <footer className="mt-8 flex flex-col gap-2 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between">
+          <span>
+            应用来自{" "}
+            <a
+              className="font-medium text-[#64748b] hover:underline"
+              href={`https://github.com/${repository}/releases`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {repository}
+            </a>{" "}
+            的公开 Releases
+          </span>
+          <span>中国线路为第三方公益代理，不保证可用性与隐私。</span>
+        </footer>
+      </section>
+    </main>
   )
 }
