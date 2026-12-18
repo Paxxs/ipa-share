@@ -6,15 +6,18 @@ import {
   AlertCircle,
   CalendarDays,
   ExternalLink,
+  Github,
   HardDrive,
   Info,
   LoaderCircle,
+  Menu,
   Package,
   PackageOpen,
   RefreshCw,
   Smartphone,
   BoxDashed,
   Tag,
+  X,
 } from "lucide-react"
 
 import {
@@ -148,6 +151,7 @@ export default function Page() {
   const [source, setSource] = useState<"global" | "china2">("global")
   const [installItem, setInstallItem] = useState<IpaRelease | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
   const slideContainer = useRef<HTMLDivElement>(null)
 
   async function loadReleases() {
@@ -228,31 +232,112 @@ export default function Page() {
   )
 
   return (
-    <main className="min-h-svh bg-[#f7f8fa] text-[#17202d]">
-      <header className="border-b border-[#e8ebef] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
+    <main className="mx-auto min-h-svh max-w-[1840px] border-x border-[#e4e6e9] bg-[#fbfbfc] text-[#17202d] max-md:rounded-t-[2rem] max-md:border-t">
+      <header className="sticky top-0 z-40 border-b border-[#e4e6e9] bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/65">
+        <div className="mx-auto flex min-h-[68px] max-w-[1800px] items-center justify-between gap-4 px-5 md:min-h-[84px] md:px-8">
           <a
             href="#top"
-            className="flex items-center gap-3"
+            className="flex shrink-0 items-center gap-3"
             aria-label="内部应用分发中心首页"
           >
-            <span className="grid size-9 place-items-center rounded-xl bg-[#eaf1ff] text-[#2864dc]">
-              <Package size={19} />
+            <span className="grid size-9 place-items-center rounded-lg border border-[#e3e5e8] bg-white text-[#252932]">
+              <Package size={18} strokeWidth={1.7} />
             </span>
-            <span className="text-[15px] font-semibold tracking-[-0.02em]">
+            <span className="text-[15px] font-semibold tracking-[-0.03em]">
               APP·PRO
             </span>
           </a>
-          <a
-            className="inline-flex items-center gap-2 text-sm text-[#697586] transition-colors hover:text-[#17202d]"
-            href="https://www.morfans.cn"
-            target="_blank"
-            rel="noreferrer"
+          <nav
+            aria-label="主导航"
+            className="hidden items-center gap-1 rounded-full border border-[#e7e8eb] bg-white/80 p-1 shadow-[0_1px_3px_rgba(16,24,40,0.04)] md:flex"
           >
-            Dev Blog
-            <ExternalLink size={13} />
-          </a>
+            <a
+              href="#apps"
+              className="rounded-full px-4 py-2 text-sm font-medium text-[#242832] transition-colors hover:bg-[#f4f5f6]"
+            >
+              应用列表
+            </a>
+            <a
+              href="#routes"
+              className="rounded-full px-4 py-2 text-sm text-[#707681] transition-colors hover:bg-[#f4f5f6] hover:text-[#242832]"
+            >
+              下载线路
+            </a>
+            <a
+              href="#about"
+              className="rounded-full px-4 py-2 text-sm text-[#707681] transition-colors hover:bg-[#f4f5f6] hover:text-[#242832]"
+            >
+              关于本站
+            </a>
+          </nav>
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              className="grid size-9 place-items-center rounded-full text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a]"
+              href="https://github.com/Paxxs/ipa-share/releases"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub Releases"
+            >
+              <Github size={19} />
+            </a>
+            <a
+              className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] sm:inline-flex"
+              href="https://www.morfans.cn"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Dev Blog
+              <ExternalLink size={13} />
+            </a>
+            <button
+              type="button"
+              className="grid size-9 place-items-center rounded-full text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] md:hidden"
+              aria-label={navOpen ? "关闭导航菜单" : "打开导航菜单"}
+              aria-expanded={navOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setNavOpen((open) => !open)}
+            >
+              {navOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
+        {navOpen ? (
+          <nav
+            id="mobile-navigation"
+            aria-label="移动端主导航"
+            className="grid gap-1 border-t border-[#e8e9ec] bg-white/80 px-5 py-3 backdrop-blur-xl md:hidden"
+          >
+            <a
+              href="#apps"
+              onClick={() => setNavOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04]"
+            >
+              应用列表
+            </a>
+            <a
+              href="#routes"
+              onClick={() => setNavOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04]"
+            >
+              下载线路
+            </a>
+            <a
+              href="#about"
+              onClick={() => setNavOpen(false)}
+              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04]"
+            >
+              关于本站
+            </a>
+            <a
+              href="https://www.morfans.cn"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04]"
+            >
+              Dev Blog
+            </a>
+          </nav>
+        ) : null}
       </header>
 
       <section
@@ -319,7 +404,10 @@ export default function Page() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-b border-[#e5e8ed] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          id="routes"
+          className="mt-10 flex scroll-mt-28 flex-col gap-4 border-b border-[#e5e8ed] pb-4 sm:flex-row sm:items-center sm:justify-between"
+        >
           <GlassTabs
             aria-label="选择安装线路"
             size="lg"
@@ -357,7 +445,7 @@ export default function Page() {
           </div>
         ) : null}
 
-        <div className="mt-5 flex flex-col gap-3">
+        <div id="apps" className="mt-5 flex scroll-mt-28 flex-col gap-3">
           {loading ? (
             <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#e7eaf0] bg-white py-16 text-sm text-[#778293]">
               <LoaderCircle size={17} className="animate-spin" />
@@ -460,7 +548,10 @@ export default function Page() {
               )
             })}
         </div>
-        <footer className="mt-8 flex flex-col gap-2 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between">
+        <footer
+          id="about"
+          className="mt-8 flex scroll-mt-28 flex-col gap-2 border-t border-[#e5e7ea] pt-5 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between"
+        >
           <span>本站为内部用户分发所用</span>
           <span>中国线路为第三方公益，不保证可用性与隐私。</span>
         </footer>
