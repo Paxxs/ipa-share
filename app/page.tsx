@@ -1,22 +1,44 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
-  ArrowDownToLine,
+  CalendarDays,
   Check,
   ChevronDown,
   ChevronUp,
-  CodeXml,
-  Download,
   ExternalLink,
+  HardDrive,
   LoaderCircle,
   Package,
+  PackageOpen,
   RefreshCw,
   Smartphone,
+  Tag,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import {
+  GlassBadge,
+  GlassButton,
+  GlassSlideToConfirm,
+  GlassTabs,
+} from "@/components/liquid-glass";
+import { GlassToaster, toast } from "@/components/liquid-glass/glass-toast";
+import {
+  pullPage,
+  sweepFrom,
+  sweepPage,
+} from "@/components/liquid-glass/glass-sweep";
 
 type IpaRelease = {
   assetId: number;
@@ -30,6 +52,7 @@ type IpaRelease = {
   body: string;
   bundleId: string | null;
   version: string | null;
+  displayName: string | null;
   metadataReady: boolean;
 };
 
@@ -48,30 +71,15 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
-function InstallLink({ item }: { item: IpaRelease }) {
-  const href = `/api/releases/${item.releaseId}/manifest?assetId=${item.assetId}`;
-  return (
-    <button
-      type="button"
-      className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-      onClick={() => {
-        const manifestUrl = new URL(href, window.location.origin).toString();
-        window.location.href = `itms-services://?action=download-manifest&url=${encodeURIComponent(manifestUrl)}`;
-      }}
-      aria-label={`安装 ${item.releaseName}`}
-    >
-      <Smartphone aria-hidden="true" size={16} />
-      安装
-    </button>
-  );
-}
-
 export default function Page() {
   const [items, setItems] = useState<IpaRelease[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [source, setSource] = useState<"global" | "china" | "china2">("global");
   const [expanded, setExpanded] = useState<number | null>(null);
+  const [installItem, setInstallItem] = useState<IpaRelease | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const slideContainer = useRef<HTMLDivElement>(null);
 
   async function loadReleases() {
     setLoading(true);
@@ -82,7 +90,12 @@ export default function Page() {
       if (!response.ok)
         throw new Error(payload.error ?? "暂时无法读取 Releases");
       setItems(payload.items);
+      toast.success("应用列表已更新");
     } catch (cause) {
+      toast.error("应用列表读取失败", {
+        description:
+          cause instanceof Error ? cause.message : "暂时无法读取 Releases",
+      });
       setError(
         cause instanceof Error ? cause.message : "暂时无法读取 Releases",
       );
@@ -116,6 +129,28 @@ export default function Page() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!drawerOpen || !slideContainer.current) return;
+    const slider = slideContainer.current.querySelector('[role="slider"]');
+    if (!slider) return;
+    return pullPage(slider);
+  }, [drawerOpen]);
+
+  function beginInstall() {
+    if (!installItem) return;
+    const manifestPath = `/api/releases/${installItem.releaseId}/manifest?assetId=${installItem.assetId}&source=${source}`;
+    const installUrl = `itms-services://?action=download-manifest&url=${encodeURIComponent(new URL(manifestPath, window.location.origin).toString())}`;
+    const work = Promise.resolve();
+    const played = sweepPage({
+      ...sweepFrom(slideContainer.current?.querySelector('[role="slider"]') ?? document.body),
+      work,
+      change: () => {
+        window.location.href = installUrl;
+      },
+    });
+    if (!played) window.location.href = installUrl;
+  }
+
   const totalSize = useMemo(
     () => formatSize(items.reduce((sum, item) => sum + item.size, 0)),
     [items],
@@ -143,8 +178,7 @@ export default function Page() {
             target="_blank"
             rel="noreferrer"
           >
-            {/* <CodeXml size={16} /> */}
-            Dev Blog
+            www.morfans.cn Blog
             <ExternalLink size={13} />
           </a>
         </div>
@@ -192,40 +226,19 @@ export default function Page() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-b border-[#e5e8ed] sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-7" role="tablist" aria-label="下载地区">
-            <button
-              role="tab"
-              aria-selected={source === "global"}
-              onClick={() => setSource("global")}
-              className={`relative pb-3 text-sm font-medium transition-colors ${source === "global" ? "text-[#245ed1] after:absolute after:inset-x-0 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-[#3974eb]" : "text-[#808a99] hover:text-[#344054]"}`}
-            >
-              全球线路
-            </button>
-            <button
-              role="tab"
-              aria-selected={source === "china"}
-              onClick={() => setSource("china")}
-              className={`relative flex items-center gap-2 pb-3 text-sm font-medium transition-colors ${source === "china" ? "text-[#245ed1] after:absolute after:inset-x-0 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-[#3974eb]" : "text-[#808a99] hover:text-[#344054]"}`}
-            >
-              中国线路
-              <span className="rounded bg-[#fff3dc] px-1.5 py-0.5 text-[10px] font-medium text-[#9a6a20]">
-                实验性
-              </span>
-            </button>
-            <button
-              role="tab"
-              aria-selected={source === "china2"}
-              onClick={() => setSource("china2")}
-              className={`relative flex items-center gap-2 pb-3 text-sm font-medium transition-colors ${source === "china2" ? "text-[#245ed1] after:absolute after:inset-x-0 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-[#3974eb]" : "text-[#808a99] hover:text-[#344054]"}`}
-            >
-              中国线路 2
-              <span className="rounded bg-[#fff3dc] px-1.5 py-0.5 text-[10px] font-medium text-[#9a6a20]">
-                实验性
-              </span>
-            </button>
-          </div>
-          <p className="pb-3 text-xs text-[#939baa]">
+        <div className="mt-10 flex flex-col gap-4 border-b border-[#e5e8ed] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <GlassTabs
+            aria-label="选择安装线路"
+            size="lg"
+            value={source}
+            onValueChange={setSource}
+            options={[
+              { value: "global", label: "全球" },
+              { value: "china", label: "中国线路 1" },
+              { value: "china2", label: "中国线路 2" },
+            ]}
+          />
+          <p className="text-xs text-[#939baa]">
             {source === "global"
               ? "全球网络支持（不包含中国大陆），稳定"
               : "实验性可能不稳定或失效"}
@@ -270,10 +283,7 @@ export default function Page() {
           {!loading &&
             items.map((item) => {
               const id = `${item.releaseId}-${item.assetId}`;
-              const assetHref =
-                source === "global"
-                  ? item.downloadUrl
-                  : `/api/download?assetId=${item.assetId}&releaseId=${item.releaseId}&source=${source}`;
+              const displayName = item.displayName || item.releaseName;
               return (
                 <article
                   key={id}
@@ -287,37 +297,48 @@ export default function Page() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h2 className="truncate text-[16px] font-semibold tracking-[-0.02em]">
-                            {item.releaseName}
+                            {displayName}
                           </h2>
                           <span className="rounded-md bg-[#f0f3f7] px-2 py-0.5 font-mono text-[11px] text-[#697586]">
-                            {item.tagName}
+                            {item.version ? `v${item.version}` : item.tagName}
                           </span>
                         </div>
                         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#86909f]">
-                          <span>
-                            {item.version ? `v${item.version}` : item.tagName}
+                          <span className="inline-flex items-center gap-1">
+                            <CalendarDays size={13} />
+                            {formatDate(item.publishedAt)}
                           </span>
-                          <span className="size-1 rounded-full bg-[#c5cbd4]" />
-                          <span>{formatDate(item.publishedAt)}</span>
-                          <span className="size-1 rounded-full bg-[#c5cbd4]" />
-                          <span>{formatSize(item.size)}</span>
+                          <span className="inline-flex items-center gap-1">
+                            <HardDrive size={13} />
+                            {formatSize(item.size)}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <PackageOpen size={13} />
+                            {item.releaseName}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Tag size={13} />
+                            {item.tagName}
+                          </span>
                         </div>
                         <p className="mt-2 truncate text-xs text-[#9aa3b1]">
                           {item.assetName}
-                          {item.bundleId ? ` · ${item.bundleId}` : ""}
                         </p>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2 pl-16 sm:pl-0">
-                      <InstallLink item={item} />
-                      <a
-                        href={assetHref}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-[#e1e5eb] bg-white px-3 text-sm font-medium text-[#425064] transition-colors hover:bg-[#f7f8fa]"
-                        aria-label={`下载 ${item.releaseName}`}
+                      <GlassButton
+                        material="tinted"
+                        className="bg-[#2864dc] text-white"
+                        icon={<Smartphone aria-hidden="true" />}
+                        aria-label={`安装 ${displayName}`}
+                        onClick={() => {
+                          setInstallItem(item);
+                          setDrawerOpen(true);
+                        }}
                       >
-                        <Download size={16} />
-                        <span className="hidden sm:inline">下载 IPA</span>
-                      </a>
+                        安装
+                      </GlassButton>
                       <button
                         className="grid size-10 place-items-center rounded-md border border-[#e1e5eb] text-[#788394] hover:bg-[#f7f8fa]"
                         aria-label={
@@ -341,7 +362,11 @@ export default function Page() {
                   {expanded === item.assetId ? (
                     <div className="flex flex-col gap-3 border-t border-[#edf0f4] bg-[#fbfcfd] px-5 py-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
                       <div>
-                        <span className="text-[#8791a0]">安装包</span>
+                        <span className="text-[#8791a0]">包名</span>
+                        <p className="mt-1 font-mono break-all text-[#485467]">
+                          {item.bundleId || "等待 IPA 元数据解析"}
+                        </p>
+                        <span className="mt-3 block text-[#8791a0]">IPA 文件</span>
                         <p className="mt-1 font-mono break-all text-[#485467]">
                           {item.assetName}
                         </p>
@@ -363,14 +388,6 @@ export default function Page() {
                             ? "已解析应用信息"
                             : "等待 Release 工作流解析"}
                         </span>
-                        <a
-                          href={assetHref}
-                          className="inline-flex items-center gap-1.5 font-medium text-[#4169b5] hover:underline"
-                          download
-                        >
-                          <ArrowDownToLine size={14} />
-                          选择的线路下载
-                        </a>
                       </div>
                     </div>
                   ) : null}
@@ -383,6 +400,59 @@ export default function Page() {
           <span>中国线路为第三方公益，不保证可用性与隐私。</span>
         </footer>
       </section>
+      <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <DrawerContent className="max-w-xl">
+          <DrawerHeader>
+            <DrawerTitle className="text-xl font-semibold">
+              仅限内部成员安装
+            </DrawerTitle>
+            <DrawerDescription className="mx-auto max-w-md text-sm leading-6 text-[#667085]">
+              本应用仅供内部成员使用。非内部成员无法完成安装，请确认您符合使用资格后继续。
+            </DrawerDescription>
+          </DrawerHeader>
+          <DrawerBody>
+            {installItem ? (
+              <div className="rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-[#17202d]">
+                      {installItem.displayName || installItem.releaseName}
+                    </p>
+                    <p className="mt-1 truncate text-xs text-[#778293]">
+                      {installItem.version
+                        ? `v${installItem.version}`
+                        : installItem.tagName}
+                    </p>
+                  </div>
+                  {source === "global" ? (
+                    <GlassBadge className="bg-[#2864dc] text-white">稳定</GlassBadge>
+                  ) : (
+                    <GlassBadge className="bg-[#b7791f] text-white">实验性</GlassBadge>
+                  )}
+                </div>
+              </div>
+            ) : null}
+            <div className="mt-6" ref={slideContainer}>
+              <GlassSlideToConfirm
+                size="md"
+                pendingLabel="正在启动安装"
+                successLabel="正在跳转"
+                errorLabel="启动失败，请重试"
+                fillClassName="bg-[#2864dc] text-white"
+                onConfirm={beginInstall}
+              >
+                滑动以确认并安装
+              </GlassSlideToConfirm>
+            </div>
+          </DrawerBody>
+          <DrawerFooter>
+            <Button variant="outline" onClick={() => setDrawerOpen(false)}>
+              取消
+            </Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+      <GlassToaster aria-label="通知" />
     </main>
   );
 }

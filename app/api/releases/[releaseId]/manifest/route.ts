@@ -13,13 +13,16 @@ type RouteContext = { params: Promise<{ releaseId: string }> }
 export async function GET(request: Request, context: RouteContext) {
   const { releaseId: releaseIdValue } = await context.params
   const releaseId = Number(releaseIdValue)
-  const assetId = Number(new URL(request.url).searchParams.get("assetId"))
+  const requestUrl = new URL(request.url)
+  const assetId = Number(requestUrl.searchParams.get("assetId"))
+  const source = requestUrl.searchParams.get("source") ?? "global"
 
   if (
     !Number.isSafeInteger(releaseId) ||
     releaseId <= 0 ||
     !Number.isSafeInteger(assetId) ||
-    assetId <= 0
+    assetId <= 0 ||
+    !["global", "china", "china2"].includes(source)
   ) {
     return Response.json(
       { error: "无效的 Release 或 IPA 资源 ID。" },
@@ -52,7 +55,22 @@ export async function GET(request: Request, context: RouteContext) {
     const title = xmlEscape(app.displayName || release.name || release.tag_name)
     const bundleId = xmlEscape(app.bundleId)
     const version = xmlEscape(app.version)
-    const ipaUrl = xmlEscape(asset.browser_download_url)
+    const proxyBase =
+      source === "china2"
+        ? "https://gh-proxy.com/"
+        : source === "china"
+          ? (process.env.CHINA_PROXY_BASE_URL ?? "https://shturl.cc/")
+          : null
+    const normalizedProxyBase = proxyBase
+      ? proxyBase.endsWith("/")
+        ? proxyBase
+        : `${proxyBase}/`
+      : null
+    const ipaUrl = xmlEscape(
+      normalizedProxyBase
+        ? `${normalizedProxyBase}${asset.browser_download_url}`
+        : asset.browser_download_url
+    )
     const manifest = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>items</key><array><dict><key>assets</key><array><dict><key>kind</key><string>software-package</string><key>url</key><string>${ipaUrl}</string></dict></array><key>metadata</key><dict><key>bundle-identifier</key><string>${bundleId}</string><key>bundle-version</key><string>${version}</string><key>kind</key><string>software</string><key>title</key><string>${title}</string></dict></dict></array></dict></plist>`

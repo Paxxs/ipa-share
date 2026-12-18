@@ -26,6 +26,7 @@ export async function GET() {
             body: release.body || "",
             bundleId: app?.bundleId ?? null,
             version: app?.version ?? null,
+            displayName: app?.displayName ?? null,
             metadataReady: Boolean(app),
           }
         })

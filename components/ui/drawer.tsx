@@ -1,0 +1,71 @@
+"use client"
+
+import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
+import type { ComponentProps } from "react"
+
+import { cn } from "@/lib/utils"
+
+const Drawer = DrawerPrimitive.Root
+const DrawerTrigger = DrawerPrimitive.Trigger
+const DrawerClose = DrawerPrimitive.Close
+
+function DrawerContent({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof DrawerPrimitive.Popup>) {
+  return (
+    <DrawerPrimitive.Portal>
+      <DrawerPrimitive.Backdrop className="fixed inset-0 z-50 bg-black/35 transition-opacity duration-300 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+      <DrawerPrimitive.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
+        <DrawerPrimitive.Popup
+          className={cn(
+            "relative w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-t-3xl border border-[#e6eaf1] bg-white text-[#17202d] shadow-2xl outline-none transition-transform duration-300 data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full",
+            className
+          )}
+          {...props}
+        >
+          <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#d8dde5]" />
+          {children}
+        </DrawerPrimitive.Popup>
+      </DrawerPrimitive.Viewport>
+    </DrawerPrimitive.Portal>
+  )
+}
+
+function DrawerHeader({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("flex flex-col gap-2 px-6 pt-6 text-center", className)}
+      {...props}
+    />
+  )
+}
+
+function DrawerBody({ className, ...props }: ComponentProps<"div">) {
+  return <div className={cn("px-6 py-5", className)} {...props} />
+}
+
+function DrawerFooter({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("flex flex-col gap-3 px-6 pb-8", className)}
+      {...props}
+    />
+  )
+}
+
+const DrawerTitle = DrawerPrimitive.Title
+const DrawerDescription = DrawerPrimitive.Description
+
+export {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+}
