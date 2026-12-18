@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PopoverTrigger } from "@ui-sdk/react/popover";
 import {
   AlertCircle,
   CalendarDays,
-  Check,
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
   HardDrive,
+  Info,
   LoaderCircle,
   Package,
   PackageOpen,
@@ -28,10 +27,19 @@ import {
 } from "@/components/ui/drawer";
 import {
   GlassBadge,
-  GlassButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassButtonGroupSeparator,
   GlassSlideToConfirm,
   GlassTabs,
 } from "@/components/liquid-glass";
+import {
+  GlassPopover,
+  GlassPopoverClose,
+  GlassPopoverContent,
+  GlassPopoverDescription,
+  GlassPopoverTitle,
+} from "@/components/liquid-glass/glass-popover";
 import { GlassToaster, toast } from "@/components/liquid-glass/glass-toast";
 import {
   pullPage,
@@ -75,7 +83,6 @@ export default function Page() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [source, setSource] = useState<"global" | "china" | "china2">("global");
-  const [expanded, setExpanded] = useState<number | null>(null);
   const [installItem, setInstallItem] = useState<IpaRelease | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const slideContainer = useRef<HTMLDivElement>(null);
@@ -327,70 +334,43 @@ export default function Page() {
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2 pl-16 sm:pl-0">
-                      <GlassButton
-                        material="tinted"
-                        className="bg-[#2864dc] text-white"
-                        icon={<Smartphone aria-hidden="true" />}
-                        aria-label={`安装 ${displayName}`}
-                        onClick={() => {
-                          setInstallItem(item);
-                          setDrawerOpen(true);
-                        }}
-                      >
-                        安装
-                      </GlassButton>
-                      <button
-                        className="grid size-10 place-items-center rounded-md border border-[#e1e5eb] text-[#788394] hover:bg-[#f7f8fa]"
-                        aria-label={
-                          expanded === item.assetId ? "收起详情" : "展开详情"
-                        }
-                        aria-expanded={expanded === item.assetId}
-                        onClick={() =>
-                          setExpanded(
-                            expanded === item.assetId ? null : item.assetId,
-                          )
-                        }
-                      >
-                        {expanded === item.assetId ? (
-                          <ChevronUp size={16} />
-                        ) : (
-                          <ChevronDown size={16} />
-                        )}
-                      </button>
+                      <GlassPopover>
+                        <GlassButtonGroup
+                          aria-label={`${displayName} 操作`}
+                          className="bg-[#2864dc] text-white"
+                        >
+                          <GlassButtonGroupItem
+                            aria-label={`安装 ${displayName}`}
+                            onClick={() => {
+                              setInstallItem(item);
+                              setDrawerOpen(true);
+                            }}
+                          >
+                            <Smartphone aria-hidden="true" />
+                            安装
+                          </GlassButtonGroupItem>
+                          <GlassButtonGroupSeparator />
+                          <PopoverTrigger
+                            render={
+                              <GlassButtonGroupItem
+                                aria-label={`查看 ${displayName} 的包名`}
+                                className="px-0"
+                              >
+                                <Info aria-hidden="true" />
+                              </GlassButtonGroupItem>
+                            }
+                          />
+                        </GlassButtonGroup>
+                        <GlassPopoverContent align="end">
+                          <GlassPopoverTitle>应用包名</GlassPopoverTitle>
+                          <GlassPopoverDescription className="font-mono break-all">
+                            {item.bundleId || "等待 IPA 元数据解析"}
+                          </GlassPopoverDescription>
+                          <GlassPopoverClose>关闭</GlassPopoverClose>
+                        </GlassPopoverContent>
+                      </GlassPopover>
                     </div>
                   </div>
-                  {expanded === item.assetId ? (
-                    <div className="flex flex-col gap-3 border-t border-[#edf0f4] bg-[#fbfcfd] px-5 py-4 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                      <div>
-                        <span className="text-[#8791a0]">包名</span>
-                        <p className="mt-1 font-mono break-all text-[#485467]">
-                          {item.bundleId || "等待 IPA 元数据解析"}
-                        </p>
-                        <span className="mt-3 block text-[#8791a0]">IPA 文件</span>
-                        <p className="mt-1 font-mono break-all text-[#485467]">
-                          {item.assetName}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span
-                          className={
-                            item.metadataReady
-                              ? "inline-flex items-center gap-1.5 text-[#25815b]"
-                              : "inline-flex items-center gap-1.5 text-[#a07323]"
-                          }
-                        >
-                          {item.metadataReady ? (
-                            <Check size={14} />
-                          ) : (
-                            <AlertCircle size={14} />
-                          )}
-                          {item.metadataReady
-                            ? "已解析应用信息"
-                            : "等待 Release 工作流解析"}
-                        </span>
-                      </div>
-                    </div>
-                  ) : null}
                 </article>
               );
             })}
