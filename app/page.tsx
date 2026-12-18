@@ -23,7 +23,6 @@ import {
   DrawerBody,
   DrawerContent,
   DrawerDescription,
-  DrawerFooter,
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
@@ -137,19 +136,19 @@ export default function Page() {
   }, [drawerOpen]);
 
   function beginInstall() {
-    if (!installItem) return;
+    if (!installItem) return Promise.resolve();
     const manifestPath = `/api/releases/${installItem.releaseId}/manifest?assetId=${installItem.assetId}&source=${source}`;
     const installUrl = `itms-services://?action=download-manifest&url=${encodeURIComponent(new URL(manifestPath, window.location.origin).toString())}`;
     const work = Promise.resolve();
-    const played = sweepPage({
-      ...sweepFrom(slideContainer.current?.querySelector('[role="slider"]') ?? document.body),
-      work,
-      change: () => {
-        window.location.href = installUrl;
-      },
-    });
+    const change = () => {
+      window.location.href = installUrl;
+    };
+    const control = slideContainer.current?.querySelector('[role="slider"]');
+    if (!control || !sweepPage({ ...sweepFrom(control), work, change })) {
+      void work.then(change);
+    }
     setDrawerOpen(false);
-    if (!played) window.location.href = installUrl;
+    return work;
   }
 
   const totalSize = useMemo(
@@ -433,9 +432,13 @@ export default function Page() {
                 </div>
               </div>
             ) : null}
-            <div className="mt-6" ref={slideContainer}>
+            <div
+              className="mx-auto mt-6 w-full max-w-xl rounded-[80px] px-8 pt-3 pb-16"
+              data-sweep-keep=""
+              ref={slideContainer}
+            >
               <GlassSlideToConfirm
-                size="md"
+                size="xl"
                 pendingLabel="正在启动安装"
                 successLabel="正在跳转"
                 errorLabel="启动失败，请重试"
@@ -446,11 +449,6 @@ export default function Page() {
               </GlassSlideToConfirm>
             </div>
           </DrawerBody>
-          <DrawerFooter className="mx-auto w-full max-w-xl">
-            <Button variant="outline" onClick={() => setDrawerOpen(false)}>
-              取消
-            </Button>
-          </DrawerFooter>
         </DrawerContent>
       </Drawer>
       <GlassToaster aria-label="通知" />
