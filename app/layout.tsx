@@ -5,8 +5,8 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 
 export const metadata = {
-  title: "IPA Share · iOS 应用分发",
-  description: "从 GitHub Releases 安装已签名的 iOS 应用。",
+  title: "内部应用分发中心",
+  description: "内部 iOS 应用分发与安装。",
 }
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })

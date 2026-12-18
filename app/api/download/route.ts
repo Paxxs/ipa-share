@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     releaseId <= 0 ||
     !Number.isSafeInteger(assetId) ||
     assetId <= 0 ||
-    source !== "china"
+    (source !== "china" && source !== "china2")
   ) {
     return Response.json({ error: "无效的下载参数。" }, { status: 400 })
   }
@@ -30,7 +30,10 @@ export async function GET(request: Request) {
       )
     }
 
-    const proxyBase = process.env.CHINA_PROXY_BASE_URL ?? "https://shturl.cc/"
+    const proxyBase =
+      source === "china2"
+        ? "https://gh-proxy.com/"
+        : (process.env.CHINA_PROXY_BASE_URL ?? "https://shturl.cc/")
     const normalizedBase = proxyBase.endsWith("/") ? proxyBase : `${proxyBase}/`
     const proxyUrl = `${normalizedBase}${asset.browser_download_url}`
     return Response.redirect(proxyUrl, 307)
