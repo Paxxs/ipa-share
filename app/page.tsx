@@ -148,6 +148,7 @@ export default function Page() {
         window.location.href = installUrl;
       },
     });
+    setDrawerOpen(false);
     if (!played) window.location.href = installUrl;
   }
 
@@ -402,7 +403,7 @@ export default function Page() {
       </section>
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
         <DrawerContent>
-          <DrawerHeader>
+          <DrawerHeader className="mx-auto w-full max-w-xl">
             <DrawerTitle className="text-xl font-semibold">
               仅限内部成员安装
             </DrawerTitle>
@@ -410,7 +411,7 @@ export default function Page() {
               本应用仅供内部成员使用。非内部成员无法完成安装，请确认您符合使用资格后继续。
             </DrawerDescription>
           </DrawerHeader>
-          <DrawerBody>
+          <DrawerBody className="mx-auto w-full max-w-xl">
             {installItem ? (
               <div className="rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4">
                 <div className="flex items-center justify-between gap-3">
@@ -445,7 +446,7 @@ export default function Page() {
               </GlassSlideToConfirm>
             </div>
           </DrawerBody>
-          <DrawerFooter>
+          <DrawerFooter className="mx-auto w-full max-w-xl">
             <Button variant="outline" onClick={() => setDrawerOpen(false)}>
               取消
             </Button>
