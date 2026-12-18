@@ -33,6 +33,7 @@ import {
 import {
   GlassBadge,
   GlassCard,
+  GlassButton,
   GlassButtonGroup,
   GlassButtonGroupItem,
   GlassButtonGroupSeparator,
