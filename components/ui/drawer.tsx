@@ -25,8 +25,15 @@ function DrawerContent({
           )}
           {...props}
         >
-          <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-[#d8dde5]" />
-          {children}
+          <div className="mx-auto mt-2 mb-1 flex h-7 w-16 cursor-grab items-center justify-center active:cursor-grabbing">
+            <div className="h-1.5 w-12 rounded-full bg-[#d8dde5]" />
+          </div>
+          <DrawerPrimitive.Content
+            data-base-ui-swipe-ignore=""
+            className="max-h-[calc(100dvh-4rem)] overflow-y-auto"
+          >
+            {children}
+          </DrawerPrimitive.Content>
         </DrawerPrimitive.Popup>
       </DrawerPrimitive.Viewport>
     </DrawerPrimitive.Portal>

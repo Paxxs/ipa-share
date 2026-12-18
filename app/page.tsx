@@ -401,7 +401,7 @@ export default function Page() {
         </footer>
       </section>
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <DrawerContent className="max-w-xl">
+        <DrawerContent>
           <DrawerHeader>
             <DrawerTitle className="text-xl font-semibold">
               仅限内部成员安装
