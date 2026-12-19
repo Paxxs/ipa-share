@@ -1,6 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { flushSync } from "react-dom"
+import { useTheme } from "next-themes"
 import { PopoverTrigger } from "@ui-sdk/react/popover"
 import {
   AlertCircle,
@@ -10,10 +12,12 @@ import {
   Info,
   LoaderCircle,
   Menu,
+  Moon,
   Package,
   PackageOpen,
   RefreshCw,
   Smartphone,
+  Sun,
   BoxDashed,
   Tag,
   X,
@@ -92,6 +96,24 @@ const cardColours = [
   "#bf5af2",
 ]
 
+const themeSweepTune = {
+  gather: 620,
+  hold: 1,
+  strike: 1,
+  snap: 440,
+  release: 220,
+  run: 2700,
+  tight: 28,
+  curve: 0.12,
+  alpha: 1.1,
+  brightness: 1.15,
+  dim: 1.15,
+  swell: 0.15,
+  tones: 0,
+  soft: 1.2,
+  dusk: 0.09,
+}
+
 function ColourRow({
   shift,
   seconds,
@@ -144,6 +166,7 @@ const cardFade: CSSProperties = {
 }
 
 export default function Page() {
+  const { resolvedTheme, setTheme } = useTheme()
   const [items, setItems] = useState<IpaRelease[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -152,6 +175,27 @@ export default function Page() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
   const slideContainer = useRef<HTMLDivElement>(null)
+  const isDark = resolvedTheme === "dark"
+
+  function toggleTheme(control: HTMLButtonElement) {
+    const nextTheme = isDark ? "light" : "dark"
+    const change = () => {
+      document.documentElement.classList.toggle("dark", nextTheme === "dark")
+      document.documentElement.style.colorScheme = nextTheme
+      flushSync(() => setTheme(nextTheme))
+    }
+
+    if (
+      !sweepPage({
+        ...sweepFrom(control, "top"),
+        tune: themeSweepTune,
+        work: Promise.resolve(),
+        change,
+      })
+    ) {
+      change()
+    }
+  }
 
   async function loadReleases() {
     setLoading(true)
@@ -247,6 +291,25 @@ export default function Page() {
             </span>
           </a>
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              role="switch"
+              aria-label="深色配色"
+              aria-checked={isDark}
+              onClick={(event) => toggleTheme(event.currentTarget)}
+              className="relative inline-flex h-10 w-[76px] shrink-0 items-center rounded-full bg-[#e8e9eb] p-1 text-[#737780] transition-colors dark:bg-[#08090b] dark:text-[#a5a8ae] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4b82ed]"
+            >
+              <span className="relative z-10 grid size-8 place-items-center text-[#454950] dark:text-[#a5a8ae]">
+                <Sun size={17} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <span className="relative z-10 grid size-8 place-items-center text-[#777b83] dark:text-[#34373c]">
+                <Moon size={17} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 left-1 size-8 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.16)] transition-transform duration-300 ease-out dark:translate-x-9 dark:bg-[#d7d9dd]"
+              />
+            </button>
             <a
               className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] sm:inline-flex dark:text-[#a5aab5] dark:hover:bg-white/[0.08] dark:hover:text-white"
               href="https://www.morfans.cn"
