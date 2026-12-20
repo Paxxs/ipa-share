@@ -619,7 +619,7 @@ export default function Page() {
       <section
         id="top"
         inert={navOpen}
-        className="mx-auto w-full px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap)+1px)] pt-5 pb-10 md:pt-[94px]"
+        className="mx-auto flex w-full flex-1 flex-col px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap)+1px)] pt-5 md:pt-[94px]"
       >
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
@@ -722,7 +722,7 @@ export default function Page() {
           </div>
         ) : null}
 
-        <div id="apps" className="mt-5 flex scroll-mt-28 flex-col gap-3">
+        <div id="apps" className="mt-5 flex flex-1 scroll-mt-28 flex-col gap-3">
           {loading ? (
             <div className="flex items-center justify-center gap-2 rounded-2xl border border-[#e7eaf0] bg-white py-16 text-sm text-[#778293] dark:border-[#303640] dark:bg-[#191c22] dark:text-[#a5adba]">
               <LoaderCircle size={17} className="animate-spin" />
@@ -830,10 +830,18 @@ export default function Page() {
         </div>
         <footer
           id="about"
-          className="mt-8 flex scroll-mt-28 flex-col gap-2 border-t border-[#e5e7ea] pt-5 pb-8 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between dark:border-[#30333a] dark:text-[#969eaa]"
+          className="wireframe-footer mt-8 flex scroll-mt-28 flex-col gap-2 border-t pt-5 pb-5 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between dark:text-[#969eaa]"
         >
           <span>本站为内部用户分发所用</span>
           <span>中国线路为第三方公益，不保证可用性与隐私。</span>
+          <span
+            aria-hidden="true"
+            className="wireframe-node wireframe-node--left wireframe-footer-node"
+          />
+          <span
+            aria-hidden="true"
+            className="wireframe-node wireframe-node--right wireframe-footer-node"
+          />
         </footer>
       </section>
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>

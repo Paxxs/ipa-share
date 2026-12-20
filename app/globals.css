@@ -141,6 +141,8 @@
   --wireframe-rivet-outline: rgba(40, 45, 55, 0.24);
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-height: 100svh;
   background: var(--wireframe-surface);
@@ -239,6 +241,18 @@
 
 .wireframe-node--right {
   right: calc(var(--wireframe-rail) - 3px);
+}
+
+.wireframe-footer {
+  position: relative;
+  margin-inline: calc(-1 * (var(--wireframe-rail) + var(--wireframe-content-gap) + 1px));
+  border-color: var(--wireframe-line);
+  padding-inline: calc(var(--wireframe-rail) + var(--wireframe-content-gap) + 1px);
+}
+
+.wireframe-footer-node {
+  top: -3.5px;
+  bottom: auto;
 }
 
 .mobile-navigation-overlay {
