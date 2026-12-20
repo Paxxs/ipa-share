@@ -12,10 +12,7 @@ export const metadata = {
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fcfbfd" },
-    { media: "(prefers-color-scheme: dark)", color: "#08090a" },
-  ],
+  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#08090a" }],
 }
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
@@ -41,7 +38,7 @@ export default function RootLayout({
         inter.variable
       )}
     >
-      <body className="bg-background">
+      <body className="bg-transparent">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
