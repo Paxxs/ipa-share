@@ -158,6 +158,84 @@
   transform: scale(0.96);
 }
 
+.glimm-theme-toggle {
+  --toggle-ring: rgba(0, 0, 0, 0.08);
+  --toggle-background: #ececed;
+  --toggle-thumb: #ffffff;
+  --toggle-shadow: rgba(0, 0, 0, 0.18);
+  --toggle-offset: 0px;
+  --toggle-sun: #1b1c1d;
+  --toggle-moon: #b6b6bb;
+}
+
+.dark .glimm-theme-toggle {
+  --toggle-ring: rgba(255, 255, 255, 0.10);
+  --toggle-background: #0c0d0f;
+  --toggle-thumb: #35373d;
+  --toggle-shadow: rgba(0, 0, 0, 0.55);
+  --toggle-offset: 27px;
+  --toggle-sun: #6b6d73;
+  --toggle-moon: #f2f2f4;
+}
+
+@media (max-height: 500px) {
+  .install-drawer {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .install-drawer [data-drawer-content] {
+    max-height: calc(100dvh - 3.5rem);
+  }
+
+  .install-drawer-header {
+    gap: 0.25rem;
+    padding-top: 0.5rem;
+  }
+
+  .install-drawer-body {
+    padding-block: 0.375rem;
+  }
+
+  .install-drawer-app {
+    padding-block: 0.5rem;
+  }
+
+  .install-drawer-slide {
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+
+  .install-drawer [role="slider"] {
+    height: 3.5rem;
+    font-size: 15px;
+  }
+
+  .install-drawer [data-glass-slide="thumb"] {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .install-drawer [data-glass-slide="fill"] {
+    width: 3rem;
+    height: 4rem;
+  }
+
+  .install-drawer [data-glass-slide="label"] {
+    left: 3.5rem;
+  }
+
+  .install-drawer [data-glass-slide="copy"] {
+    left: 3.25rem;
+    height: 3.5rem;
+  }
+
+  .install-drawer [role="slider"] svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glimm-press,
   .glimm-press:active {

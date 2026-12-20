@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
 } from "react"
@@ -102,6 +103,7 @@ const cardColours = [
 ]
 
 const themeSweepTune = {
+  look: "band" as const,
   gather: 620,
   hold: 1,
   strike: 1,
@@ -118,6 +120,8 @@ const themeSweepTune = {
   soft: 1.2,
   dusk: 0.09,
 }
+
+const subscribeToHydration = () => () => {}
 
 function ColourRow({
   shift,
@@ -224,9 +228,6 @@ function ThemeToggle({
       className="glimm-press glimm-theme-toggle"
       style={
         {
-          "--toggle-ring": isDark
-            ? "rgba(255, 255, 255, 0.10)"
-            : "rgba(0, 0, 0, 0.08)",
           position: "relative",
           width: "60px",
           height: "30px",
@@ -234,7 +235,7 @@ function ThemeToggle({
           padding: 0,
           border: "none",
           borderRadius: "999px",
-          background: isDark ? "#0C0D0F" : "#ECECED",
+          background: "var(--toggle-background)",
           cursor: "pointer",
         } as CSSProperties
       }
@@ -248,11 +249,9 @@ function ThemeToggle({
           width: "27px",
           height: "24px",
           borderRadius: "999px",
-          background: isDark ? "#35373D" : "#FFFFFF",
-          boxShadow: isDark
-            ? "0 1px 2px rgba(0, 0, 0, 0.55)"
-            : "0 1px 2px rgba(0, 0, 0, 0.18)",
-          transform: isDark ? "translateX(27px)" : "translateX(0)",
+          background: "var(--toggle-thumb)",
+          boxShadow: "0 1px 2px var(--toggle-shadow)",
+          transform: "translateX(var(--toggle-offset))",
         }}
       />
       <span
@@ -271,7 +270,7 @@ function ThemeToggle({
             justifyContent: "center",
             position: "relative",
             zIndex: 1,
-            color: isDark ? "#6B6D73" : "#1B1C1D",
+            color: "var(--toggle-sun)",
           }}
         >
           <ThemeSunIcon />
@@ -284,7 +283,7 @@ function ThemeToggle({
             justifyContent: "center",
             position: "relative",
             zIndex: 1,
-            color: isDark ? "#F2F2F4" : "#B6B6BB",
+            color: "var(--toggle-moon)",
           }}
         >
           <ThemeMoonIcon />
@@ -306,7 +305,11 @@ export default function Page() {
   const slideContainer = useRef<HTMLDivElement>(null)
   const navTriggerRef = useRef<HTMLButtonElement>(null)
   const navDialogRef = useRef<HTMLDivElement>(null)
-  const isDark = resolvedTheme === "dark"
+  const isDark = useSyncExternalStore(
+    subscribeToHydration,
+    () => resolvedTheme === "dark",
+    () => false
+  )
 
   function toggleTheme(control: HTMLButtonElement) {
     const nextTheme = isDark ? "light" : "dark"
@@ -318,7 +321,7 @@ export default function Page() {
 
     if (
       !sweepPage({
-        ...sweepFrom(control, "center"),
+        ...sweepFrom(control, "top"),
         tune: themeSweepTune,
         work: Promise.resolve(),
         change,
@@ -634,7 +637,7 @@ export default function Page() {
               请你选择线路，选择对应的应用安装至您的设备
             </p>
           </div>
-          <div className="relative isolate flex min-h-[112px] items-stretch gap-3 overflow-hidden rounded-3xl px-2 py-3 sm:px-4 md:min-h-[164px] md:w-[min(42rem,48vw)] md:gap-4 md:px-5 md:py-4">
+          <div className="relative isolate grid min-h-[112px] grid-cols-[minmax(0,1fr)_minmax(min-content,1.4fr)] items-start gap-2 overflow-hidden rounded-3xl px-2 py-3 min-[360px]:grid-cols-[minmax(0,1fr)_minmax(min-content,1.4fr)_auto] sm:gap-3 sm:px-4 md:min-h-[164px] md:w-[min(42rem,48vw)] md:shrink-0 md:gap-4 md:px-5 md:py-4">
             <div
               aria-hidden
               className="absolute inset-0 flex flex-col justify-center gap-3 overflow-hidden"
@@ -647,12 +650,12 @@ export default function Page() {
               live
               role="group"
               aria-label="可用版本"
-              className="relative flex h-[76px] min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:h-[84px] sm:p-4 md:h-24"
+              className="relative flex h-[76px] min-w-0 flex-col justify-center rounded-2xl p-2 sm:h-[84px] sm:p-4 md:h-24"
             >
               <div className="text-[11px] whitespace-nowrap text-[#8a94a3] dark:text-[#adb4c0]">
                 可用版本
               </div>
-              <div className="mt-1 text-lg font-semibold">
+              <div className="mt-1 text-base font-semibold whitespace-nowrap sm:text-lg">
                 {loading ? "—" : items.length}
               </div>
             </GlassCard>
@@ -660,19 +663,19 @@ export default function Page() {
               live
               role="group"
               aria-label="IPA 总大小"
-              className="relative flex h-[76px] min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:h-[84px] sm:p-4 md:h-24"
+              className="relative flex h-[76px] min-w-0 flex-col justify-center rounded-2xl p-2 sm:h-[84px] sm:p-4 md:h-24"
             >
               <div className="text-[11px] whitespace-nowrap text-[#8a94a3] dark:text-[#adb4c0]">
                 IPA 总大小
               </div>
-              <div className="mt-1 text-lg font-semibold">
+              <div className="mt-1 text-base font-semibold whitespace-nowrap sm:text-lg">
                 {loading ? "—" : totalSize}
               </div>
             </GlassCard>
             <GlassButton
               material="clear"
               size="md"
-              className="relative w-10 !px-0"
+              className="relative col-start-2 w-10 justify-self-end !px-0 min-[360px]:col-start-auto"
               aria-label="刷新版本列表"
               onClick={() => void loadReleases()}
               disabled={loading}
@@ -845,8 +848,8 @@ export default function Page() {
         </footer>
       </section>
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <DrawerContent>
-          <DrawerHeader className="mx-auto w-full max-w-xl">
+        <DrawerContent className="install-drawer">
+          <DrawerHeader className="install-drawer-header mx-auto w-full max-w-xl">
             <DrawerTitle className="text-xl font-semibold">
               仅限内部成员安装
             </DrawerTitle>
@@ -854,9 +857,9 @@ export default function Page() {
               本应用仅供内部成员使用。非内部成员无法完成安装，请确认您符合使用资格后继续。
             </DrawerDescription>
           </DrawerHeader>
-          <DrawerBody className="mx-auto w-full max-w-xl overflow-hidden">
+          <DrawerBody className="install-drawer-body mx-auto w-full max-w-xl overflow-hidden">
             {installItem ? (
-              <div className="rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4 dark:border-[#303640] dark:bg-[#1d222b]">
+              <div className="install-drawer-app rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4 dark:border-[#303640] dark:bg-[#1d222b]">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[#17202d] dark:text-[#eef0f4]">
@@ -881,7 +884,7 @@ export default function Page() {
               </div>
             ) : null}
             <div
-              className="mx-auto mt-6 w-full max-w-xl rounded-[80px] px-8 pt-3 pb-16"
+              className="install-drawer-slide mx-auto mt-6 w-full max-w-xl rounded-[80px] px-8 pt-3 pb-16"
               data-sweep-keep=""
               ref={slideContainer}
             >
