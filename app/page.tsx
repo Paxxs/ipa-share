@@ -102,6 +102,7 @@ const cardColours = [
 ]
 
 const themeSweepTune = {
+  look: "band" as const,
   gather: 620,
   hold: 1,
   strike: 1,
@@ -235,7 +236,7 @@ export default function Page() {
 
     if (
       !sweepPage({
-        ...sweepFrom(control, "center"),
+        ...sweepFrom(control, "top"),
         tune: themeSweepTune,
         work: Promise.resolve(),
         change,
