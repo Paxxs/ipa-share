@@ -476,7 +476,7 @@ export default function Page() {
               请你选择线路，选择对应的应用安装至您的设备
             </p>
           </div>
-          <div className="relative isolate flex min-h-[112px] items-stretch gap-3 overflow-hidden rounded-3xl px-2 py-3 sm:px-4 md:min-h-[164px] md:w-[min(42rem,48vw)] md:gap-4 md:px-5 md:py-4">
+          <div className="relative isolate grid min-h-[112px] grid-cols-[minmax(0,1fr)_minmax(min-content,1.4fr)] items-start gap-2 overflow-hidden rounded-3xl px-2 py-3 min-[360px]:grid-cols-[minmax(0,1fr)_minmax(min-content,1.4fr)_auto] sm:gap-3 sm:px-4 md:min-h-[164px] md:w-[min(42rem,48vw)] md:shrink-0 md:gap-4 md:px-5 md:py-4">
             <div
               aria-hidden
               className="absolute inset-0 flex flex-col justify-center gap-3 overflow-hidden"
@@ -489,12 +489,12 @@ export default function Page() {
               live
               role="group"
               aria-label="可用版本"
-              className="relative flex h-[76px] min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:h-[84px] sm:p-4 md:h-24"
+              className="relative flex h-[76px] min-w-0 flex-col justify-center rounded-2xl p-2 sm:h-[84px] sm:p-4 md:h-24"
             >
               <div className="text-[11px] whitespace-nowrap text-[#8a94a3] dark:text-[#adb4c0]">
                 可用版本
               </div>
-              <div className="mt-1 text-lg font-semibold">
+              <div className="mt-1 text-base font-semibold whitespace-nowrap sm:text-lg">
                 {loading ? "—" : items.length}
               </div>
             </GlassCard>
@@ -502,19 +502,19 @@ export default function Page() {
               live
               role="group"
               aria-label="IPA 总大小"
-              className="relative flex h-[76px] min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:h-[84px] sm:p-4 md:h-24"
+              className="relative flex h-[76px] min-w-0 flex-col justify-center rounded-2xl p-2 sm:h-[84px] sm:p-4 md:h-24"
             >
               <div className="text-[11px] whitespace-nowrap text-[#8a94a3] dark:text-[#adb4c0]">
                 IPA 总大小
               </div>
-              <div className="mt-1 text-lg font-semibold">
+              <div className="mt-1 text-base font-semibold whitespace-nowrap sm:text-lg">
                 {loading ? "—" : totalSize}
               </div>
             </GlassCard>
             <GlassButton
               material="clear"
               size="md"
-              className="relative w-10 !px-0"
+              className="relative col-start-2 w-10 justify-self-end !px-0 min-[360px]:col-start-auto"
               aria-label="刷新版本列表"
               onClick={() => void loadReleases()}
               disabled={loading}
