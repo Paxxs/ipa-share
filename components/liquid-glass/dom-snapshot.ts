@@ -488,7 +488,28 @@ function drawText(
   range: Range,
 ) {
   const raw = node.textContent ?? ''
-  let text = raw.replace(/\s+/g, ' ').trim()
+  const characters: { value: string; start: number; end: number }[] = []
+  let whitespaceStart = -1
+  let hasText = false
+  for (let offset = 0; offset < raw.length; ) {
+    const codePoint = raw.codePointAt(offset)
+    if (codePoint === undefined) break
+    const value = String.fromCodePoint(codePoint)
+    const end = offset + value.length
+    if (/\s/.test(value)) {
+      if (hasText && whitespaceStart < 0) whitespaceStart = offset
+    } else {
+      if (whitespaceStart >= 0) {
+        characters.push({ value: ' ', start: whitespaceStart, end: offset })
+        whitespaceStart = -1
+      }
+      characters.push({ value, start: offset, end })
+      hasText = true
+    }
+    offset = end
+  }
+  let text = characters.map((character) => character.value).join('')
+  text = text.replace(/ +/g, ' ').trim()
   if (!text) return
   range.selectNodeContents(node)
   const lines = [...range.getClientRects()].filter((rect) => rect.width > 0.5)
@@ -497,9 +518,6 @@ function drawText(
   // The page shows the transformed text. Upper and lower case follow the page's
   // language (Turkish i → İ); browsers capitalise without it.
   const transform = style.textTransform
-  if (transform === 'uppercase') text = text.toLocaleUpperCase(lang)
-  else if (transform === 'lowercase') text = text.toLocaleLowerCase(lang)
-  else if (transform === 'capitalize') text = text.replace(/(^|\s)(\S)/g, (_, gap: string, letter: string) => gap + letter.toUpperCase())
   const rtl = style.direction === 'rtl'
   ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
   if ('letterSpacing' in ctx) ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing
@@ -511,20 +529,31 @@ function drawText(
   const ascent = metrics.fontBoundingBoxAscent
   const descent = metrics.fontBoundingBoxDescent
   const space = ctx.measureText(' ').width
-  // Fill each line with as many words as fit (a single line takes them all).
-  const words = text.split(' ')
-  let next = 0
-  lines.forEach((rect, i) => {
-    let line = ''
-    if (i === lines.length - 1) line = words.slice(next).join(' ')
-    else {
-      while (next < words.length) {
-        const candidate = line ? `${line} ${words[next]}` : words[next]
-        if (line && ctx.measureText(candidate).width > rect.width + 1) break
-        line = candidate
-        next++
+  const lineText = new Map<number, string>()
+  characters.forEach((character) => {
+    range.setStart(node, character.start)
+    range.setEnd(node, character.end)
+    const characterRect = [...range.getClientRects()][0]
+    if (!characterRect) return
+    let lineIndex = 0
+    let distance = Infinity
+    lines.forEach((line, index) => {
+      const nextDistance = Math.abs(line.top - characterRect.top)
+      if (nextDistance < distance) {
+        distance = nextDistance
+        lineIndex = index
       }
-    }
+    })
+    lineText.set(lineIndex, `${lineText.get(lineIndex) ?? ''}${character.value}`)
+  })
+  const renderText = (value: string) => {
+    if (transform === 'uppercase') return value.toLocaleUpperCase(lang)
+    if (transform === 'lowercase') return value.toLocaleLowerCase(lang)
+    if (transform === 'capitalize') return value.replace(/(^|\s)(\S)/g, (_, gap: string, letter: string) => gap + letter.toUpperCase())
+    return value
+  }
+  lines.forEach((rect, i) => {
+    const line = renderText(lineText.get(i) ?? '')
     if (!line || !isVisible(rect)) return
     // A leading space takes room only after an inline neighbour (not at the start of a
     // block): then the line box is wider than its words, and the text starts further in.
