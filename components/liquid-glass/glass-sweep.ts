@@ -562,6 +562,7 @@ type WaveTurn = Pick<SweepOptions, 'keep' | 'under' | 'span' | 'above' | 'work' 
 /** The page turns behind the wave: the lean and the blow are the band's own, to the number; what crosses the screen after them is the wave. */
 function turnBehindWave({ point, keep, under, span, above, work, change, S, from, colors, taken, engine, w }: WaveTurn) {
   playing = true
+  let finished = false
   // What was pressed takes no second press until the page has turned. (It gets the focus back if it had it.)
   const pressed = keep instanceof HTMLElement ? keep : null
   const focused = pressed?.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null
@@ -712,6 +713,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     lean?.end()
     lean = null
     giveBack()
+    if (!finished) finishTail = finish
     if (early && two) {
       two = false
       take(1, 'content')
@@ -721,7 +723,10 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
     leave()
     if (event instanceof PointerEvent && event.isPrimary && event.button === 0) handOn(event)
   }
+  let settled = false
   const settle = () => {
+    if (settled) return
+    settled = true
     transition = null
     keptFade?.cancel()
     keptFade = null
@@ -792,14 +797,17 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   }
 
   const finish = () => {
+    if (finished) return
+    finished = true
     lean?.end()
     lean = null
     sunk.end()
     transition?.skipTransition()
-    uncut()
+    settle()
     if (!renderer.lost) renderer.clear()
     canvas.remove()
     playing = false
+    if (finishTail === finish) finishTail = null
     giveBack()
   }
   // (The page is given the time it takes to lean in, however soon the work is done.)
@@ -817,7 +825,7 @@ function turnBehindWave({ point, keep, under, span, above, work, change, S, from
   const farthest = over ? Math.max(...[over.left, over.right].flatMap((x) => [over.top, over.bottom].map((y) => Math.hypot(x - (over.left + over.width / 2), y - (over.top + over.height / 2))))) : 0
 
   engine.drive(() => {
-    if (!playing) return false
+    if (finished) return false
     const time = performance.now()
     let { gather, haze } = now
     if (plain && phase === 'snap') {
@@ -968,6 +976,7 @@ function veilOf({ zone, along, lag, center, sideways, far }: { zone: number; alo
 }
 
 let playing = false
+let finishTail: (() => void) | null = null
 
 /** Whether a sweep can play here and now: not on a hidden page, not under reduced motion, and with view transitions. */
 const canSweep = () => typeof document !== 'undefined' && !document.hidden && typeof document.startViewTransition === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1063,6 +1072,7 @@ export type SweepOptions = {
  * transitions, a hidden page, or a sweep already on the screen): `change` is not called then.
  */
 export function sweepPage({ at: point, keep, under = keep, span, above, tune, work, change, ...own }: SweepOptions): boolean {
+  finishTail?.()
   /** The numbers of this turn: `SWEEP`'s, with what this call brings of its own. */
   const S = { ...SWEEP, ...tune }
   const from = own.from ?? S.from
@@ -1080,10 +1090,16 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     return false
   }
   playing = true
+  let finished = false
   // What was pressed takes no second press until the turn is over. (It gets the focus back if it had it.)
   const pressed = keep instanceof HTMLElement ? keep : null
   const focused = pressed?.contains(document.activeElement) ? (document.activeElement as HTMLElement) : null
   if (pressed) pressed.inert = true
+  const giveBack = () => {
+    if (!pressed || !pressed.inert) return
+    pressed.inert = false
+    if (focused?.isConnected && document.activeElement === document.body) focused.focus({ preventScroll: true })
+  }
   const { canvas, gl, at } = b
   const root = document.documentElement
   const W = innerWidth
@@ -1236,13 +1252,18 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
     transition?.skipTransition()
     lean?.end()
     lean = null
+    giveBack()
+    if (!finished) finishTail = finish
   }
   const release = (event: Event) => {
     leave()
     if (event instanceof PointerEvent && event.isPrimary && event.button === 0) handOn(event)
   }
   /** The transition is over: its pictures have gone, and the page is the page again. */
+  let settled = false
   const settle = () => {
+    if (settled) return
+    settled = true
     transition = null
     for (const clip of clips) clip.cancel()
     clips = []
@@ -1346,16 +1367,17 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   }
 
   const finish = () => {
+    if (finished) return
+    finished = true
     lean?.end()
     lean = null
     sunk.end()
     transition?.skipTransition()
+    settle()
     canvas.remove()
     playing = false
-    if (pressed) {
-      pressed.inert = false
-      if (focused?.isConnected && document.activeElement === document.body) focused.focus({ preventScroll: true })
-    }
+    if (finishTail === finish) finishTail = null
+    giveBack()
   }
   // (The page is given the time it takes to lean in, however soon the work is done.)
   Promise.all([work, wait(S.gather)]).then(after).then(
@@ -1369,7 +1391,7 @@ export function sweepPage({ at: point, keep, under = keep, span, above, tune, wo
   )
 
   engine.drive(() => {
-    if (!playing) return false
+    if (finished) return false
     const time = performance.now()
     let { gather, haze, progress, strength } = now
     /** The crest that leaves the slide: how far out it is, as a share of the lean's field, and how strong. */

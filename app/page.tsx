@@ -222,7 +222,7 @@ export default function Page() {
 
     if (
       !sweepPage({
-        ...sweepFrom(control, "top"),
+        ...sweepFrom(control, "center"),
         tune: themeSweepTune,
         work: Promise.resolve(),
         change,
