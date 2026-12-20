@@ -831,10 +831,12 @@ export default function Page() {
               )
             })}
         </div>
-        <footer
-          id="about"
-          className="wireframe-footer mt-8 flex scroll-mt-28 flex-col gap-2 border-t pt-5 pb-5 text-xs text-[#969eaa] sm:flex-row sm:items-center sm:justify-between dark:text-[#969eaa]"
-        >
+      </section>
+      <footer
+        id="about"
+        className="wireframe-footer mt-8 w-full scroll-mt-28 border-t text-[#969eaa] dark:text-[#969eaa]"
+      >
+        <div className="wireframe-footer-frame flex flex-col gap-2 pt-5 pb-5 text-xs sm:flex-row sm:items-center sm:justify-between">
           <span>本站为内部用户分发所用</span>
           <span>中国线路为第三方公益，不保证可用性与隐私。</span>
           <span
@@ -845,8 +847,8 @@ export default function Page() {
             aria-hidden="true"
             className="wireframe-node wireframe-node--right wireframe-footer-node"
           />
-        </footer>
-      </section>
+        </div>
+      </footer>
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
         <DrawerContent className="install-drawer">
           <DrawerHeader className="install-drawer-header mx-auto w-full max-w-xl">
