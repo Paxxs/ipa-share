@@ -1,6 +1,13 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react"
 import { flushSync } from "react-dom"
 import { useTheme } from "next-themes"
 import { PopoverTrigger } from "@ui-sdk/react/popover"
@@ -200,6 +207,93 @@ function ThemeMoonIcon() {
   )
 }
 
+function ThemeToggle({
+  isDark,
+  onToggle,
+}: {
+  isDark: boolean
+  onToggle: (control: HTMLButtonElement) => void
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-label="切换颜色主题"
+      aria-checked={isDark}
+      onClick={(event) => onToggle(event.currentTarget)}
+      className="glimm-press glimm-theme-toggle"
+      style={
+        {
+          "--toggle-ring": isDark
+            ? "rgba(255, 255, 255, 0.10)"
+            : "rgba(0, 0, 0, 0.08)",
+          position: "relative",
+          width: "60px",
+          height: "30px",
+          flexShrink: 0,
+          padding: 0,
+          border: "none",
+          borderRadius: "999px",
+          background: isDark ? "#0C0D0F" : "#ECECED",
+          cursor: "pointer",
+        } as CSSProperties
+      }
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: "3px",
+          left: "3px",
+          width: "27px",
+          height: "24px",
+          borderRadius: "999px",
+          background: isDark ? "#35373D" : "#FFFFFF",
+          boxShadow: isDark
+            ? "0 1px 2px rgba(0, 0, 0, 0.55)"
+            : "0 1px 2px rgba(0, 0, 0, 0.18)",
+          transform: isDark ? "translateX(27px)" : "translateX(0)",
+        }}
+      />
+      <span
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: "3px",
+          display: "flex",
+        }}
+      >
+        <span
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            position: "relative",
+            zIndex: 1,
+            color: isDark ? "#6B6D73" : "#1B1C1D",
+          }}
+        >
+          <ThemeSunIcon />
+        </span>
+        <span
+          style={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            position: "relative",
+            zIndex: 1,
+            color: isDark ? "#F2F2F4" : "#B6B6BB",
+          }}
+        >
+          <ThemeMoonIcon />
+        </span>
+      </span>
+    </button>
+  )
+}
+
 export default function Page() {
   const { resolvedTheme, setTheme } = useTheme()
   const [items, setItems] = useState<IpaRelease[]>([])
@@ -210,6 +304,8 @@ export default function Page() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
   const slideContainer = useRef<HTMLDivElement>(null)
+  const navTriggerRef = useRef<HTMLButtonElement>(null)
+  const navDialogRef = useRef<HTMLDivElement>(null)
   const isDark = resolvedTheme === "dark"
 
   function toggleTheme(control: HTMLButtonElement) {
@@ -285,6 +381,57 @@ export default function Page() {
     return pullPage(slider, "bottom")
   }, [drawerOpen])
 
+  useEffect(() => {
+    if (!navOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    const navTrigger = navTriggerRef.current
+    const desktopMedia = window.matchMedia("(min-width: 768px)")
+    const closeOnDesktop = () => {
+      if (desktopMedia.matches) setNavOpen(false)
+    }
+
+    document.body.style.overflow = "hidden"
+    desktopMedia.addEventListener("change", closeOnDesktop)
+    const focusFrame = window.requestAnimationFrame(() => {
+      navDialogRef.current
+        ?.querySelector<HTMLElement>('a[href], button:not(:disabled)')
+        ?.focus()
+    })
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame)
+      desktopMedia.removeEventListener("change", closeOnDesktop)
+      document.body.style.overflow = previousOverflow
+      navTrigger?.focus()
+    }
+  }, [navOpen])
+
+  function handleNavigationKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Escape") {
+      event.preventDefault()
+      setNavOpen(false)
+      return
+    }
+
+    if (event.key !== "Tab") return
+
+    const focusableElements = navDialogRef.current?.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled)'
+    )
+    if (!focusableElements?.length) return
+
+    const firstElement = focusableElements.item(0)
+    const lastElement = focusableElements.item(focusableElements.length - 1)
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault()
+      lastElement.focus()
+    } else if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault()
+      firstElement.focus()
+    }
+  }
+
   function beginInstall() {
     if (!installItem) return Promise.resolve()
     const manifestPath = `/api/releases/${installItem.releaseId}/manifest?assetId=${installItem.assetId}&source=${source}`
@@ -311,7 +458,10 @@ export default function Page() {
 
   return (
     <main className="wireframe-shell text-[#17202d] dark:text-[#eef0f4]">
-      <header className="sticky top-0 z-50 h-[65px] border-b border-[#e5e4e7] bg-white/60 backdrop-blur-xl supports-[backdrop-filter]:bg-white/50 dark:border-[#30333a] dark:bg-[#111318]/75 dark:supports-[backdrop-filter]:bg-[#111318]/65">
+      <header
+        className="wireframe-header sticky top-0 z-50 h-[65px] border-b"
+        inert={navOpen}
+      >
         <div className="mx-auto flex h-full w-full items-center justify-between px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap)+1px)]">
           <a
             href="#top"
@@ -326,82 +476,7 @@ export default function Page() {
             </span>
           </a>
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              role="switch"
-              aria-label="Theme"
-              aria-checked={isDark}
-              onClick={(event) => toggleTheme(event.currentTarget)}
-              className="glimm-press glimm-theme-toggle"
-              style={
-                {
-                  "--toggle-ring": isDark
-                    ? "rgba(255, 255, 255, 0.10)"
-                    : "rgba(0, 0, 0, 0.08)",
-                  position: "relative",
-                  width: "60px",
-                  height: "30px",
-                  flexShrink: 0,
-                  padding: 0,
-                  border: "none",
-                  borderRadius: "999px",
-                  background: isDark ? "#0C0D0F" : "#ECECED",
-                  cursor: "pointer",
-                } as CSSProperties
-              }
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  top: "3px",
-                  left: "3px",
-                  width: "27px",
-                  height: "24px",
-                  borderRadius: "999px",
-                  background: isDark ? "#35373D" : "#FFFFFF",
-                  boxShadow: isDark
-                    ? "0 1px 2px rgba(0, 0, 0, 0.55)"
-                    : "0 1px 2px rgba(0, 0, 0, 0.18)",
-                  transform: isDark ? "translateX(27px)" : "translateX(0)",
-                }}
-              />
-              <span
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  inset: "3px",
-                  display: "flex",
-                }}
-              >
-                <span
-                  style={{
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    position: "relative",
-                    zIndex: 1,
-                    color: isDark ? "#6B6D73" : "#1B1C1D",
-                  }}
-                >
-                  <ThemeSunIcon />
-                </span>
-                <span
-                  style={{
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    position: "relative",
-                    zIndex: 1,
-                    color: isDark ? "#F2F2F4" : "#B6B6BB",
-                  }}
-                >
-                  <ThemeMoonIcon />
-                </span>
-              </span>
-            </button>
+            <ThemeToggle isDark={isDark} onToggle={toggleTheme} />
             <a
               className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] sm:inline-flex dark:text-[#a5aab5] dark:hover:bg-white/[0.08] dark:hover:text-white"
               href="https://www.morfans.cn"
@@ -412,6 +487,7 @@ export default function Page() {
               <ExternalLink size={13} />
             </a>
             <button
+              ref={navTriggerRef}
               type="button"
               className="grid size-9 place-items-center rounded-full text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] md:hidden dark:text-[#a5aab5] dark:hover:bg-white/[0.08] dark:hover:text-white"
               aria-label={navOpen ? "关闭导航菜单" : "打开导航菜单"}
@@ -423,28 +499,126 @@ export default function Page() {
             </button>
           </div>
         </div>
+        <span
+          aria-hidden
+          className="wireframe-header-rail wireframe-header-rail--left"
+        />
+        <span
+          aria-hidden
+          className="wireframe-header-rail wireframe-header-rail--right"
+        />
         <span aria-hidden className="wireframe-node wireframe-node--left" />
         <span aria-hidden className="wireframe-node wireframe-node--right" />
-        {navOpen ? (
-          <nav
-            id="mobile-navigation"
-            aria-label="移动端主导航"
-            className="grid gap-1 border-t border-[#e8e9ec] bg-white/80 px-5 py-3 backdrop-blur-xl md:hidden dark:border-[#30333a] dark:bg-[#171a20]/95"
-          >
-            <a
-              href="https://www.morfans.cn"
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-lg px-3 py-2.5 text-sm text-[#30343b] hover:bg-black/[0.04] dark:text-[#e3e6ec] dark:hover:bg-white/[0.08]"
-            >
-              Dev Blog
-            </a>
-          </nav>
-        ) : null}
       </header>
+
+      {navOpen ? (
+        <div
+          id="mobile-navigation"
+          ref={navDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="mobile-navigation-title"
+          className="mobile-navigation-overlay"
+          onKeyDown={handleNavigationKeyDown}
+        >
+          <h2 id="mobile-navigation-title" className="sr-only">
+            移动端导航
+          </h2>
+          <div className="mobile-navigation-header">
+            <div className="mobile-navigation-frame">
+              <a
+                href="#top"
+                className="flex shrink-0 items-center gap-3"
+                aria-label="内部应用分发中心首页"
+                onClick={() => setNavOpen(false)}
+              >
+                <span className="grid size-9 place-items-center rounded-lg border border-[#e3e5e8] bg-white text-[#252932] dark:border-[#41454e] dark:bg-[#20232a] dark:text-[#eef0f4]">
+                  <Package size={18} strokeWidth={1.7} />
+                </span>
+                <span className="text-[15px] font-semibold tracking-[-0.03em]">
+                  APP·PRO
+                </span>
+              </a>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-label="切换颜色主题"
+                  aria-checked={isDark}
+                  className="glimm-press grid size-8 place-items-center rounded-full text-[#737984] transition-colors hover:bg-black/[0.06] hover:text-[#20242a] dark:text-[#9298a4] dark:hover:bg-white/[0.08] dark:hover:text-white"
+                  onClick={(event) => toggleTheme(event.currentTarget)}
+                >
+                  {isDark ? <ThemeMoonIcon /> : <ThemeSunIcon />}
+                </button>
+                <button
+                  type="button"
+                  className="grid size-8 place-items-center rounded-full text-[#737984] transition-colors hover:bg-black/[0.06] hover:text-[#20242a] dark:text-[#9298a4] dark:hover:bg-white/[0.08] dark:hover:text-white"
+                  aria-label="关闭导航菜单"
+                  onClick={() => setNavOpen(false)}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <span
+                aria-hidden
+                className="wireframe-node wireframe-node--left"
+              />
+              <span
+                aria-hidden
+                className="wireframe-node wireframe-node--right"
+              />
+            </div>
+          </div>
+          <div className="mobile-navigation-scroll">
+            <nav
+              aria-label="移动端主导航"
+              className="mobile-navigation-links"
+            >
+              <div className="mobile-navigation-group">
+                <p className="mobile-navigation-heading">应用</p>
+                <a
+                  href="#top"
+                  className="mobile-navigation-link"
+                  onClick={() => setNavOpen(false)}
+                >
+                  概览
+                </a>
+                <a
+                  href="#routes"
+                  className="mobile-navigation-link"
+                  onClick={() => setNavOpen(false)}
+                >
+                  安装线路
+                </a>
+                <a
+                  href="#apps"
+                  className="mobile-navigation-link"
+                  onClick={() => setNavOpen(false)}
+                >
+                  应用列表
+                </a>
+              </div>
+              <div className="mobile-navigation-group">
+                <p className="mobile-navigation-heading">资源</p>
+                <a
+                  href="https://www.morfans.cn"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mobile-navigation-link"
+                  onClick={() => setNavOpen(false)}
+                >
+                  <span>Dev Blog</span>
+                  <ExternalLink size={15} />
+                </a>
+              </div>
+            </nav>
+          </div>
+        </div>
+      ) : null}
 
       <section
         id="top"
+        inert={navOpen}
         className="mx-auto w-full px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap)+1px)] pt-5 pb-10 md:pt-[94px]"
       >
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
