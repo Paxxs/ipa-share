@@ -311,8 +311,8 @@ export default function Page() {
 
   return (
     <main className="wireframe-shell text-[#17202d] dark:text-[#eef0f4]">
-      <header className="sticky top-0 z-50 h-[130px] border-b border-[#e5e4e7] bg-white/60 backdrop-blur-xl supports-[backdrop-filter]:bg-white/50 dark:border-[#30333a] dark:bg-[#111318]/75 dark:supports-[backdrop-filter]:bg-[#111318]/65">
-        <div className="mx-auto flex h-full w-full items-center justify-between px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap))]">
+      <header className="sticky top-0 z-50 h-[65px] border-b border-[#e5e4e7] bg-white/60 backdrop-blur-xl supports-[backdrop-filter]:bg-white/50 dark:border-[#30333a] dark:bg-[#111318]/75 dark:supports-[backdrop-filter]:bg-[#111318]/65">
+        <div className="mx-auto flex h-full w-full items-center justify-between px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap)+1px)]">
           <a
             href="#top"
             className="flex shrink-0 items-center gap-3"
@@ -423,14 +423,6 @@ export default function Page() {
             </button>
           </div>
         </div>
-        <span
-          aria-hidden
-          className="wireframe-header-rail wireframe-header-rail--left"
-        />
-        <span
-          aria-hidden
-          className="wireframe-header-rail wireframe-header-rail--right"
-        />
         <span aria-hidden className="wireframe-node wireframe-node--left" />
         <span aria-hidden className="wireframe-node wireframe-node--right" />
         {navOpen ? (
@@ -453,7 +445,7 @@ export default function Page() {
 
       <section
         id="top"
-        className="mx-auto w-full px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap))] pt-5 pb-10 md:pt-[94px]"
+        className="mx-auto w-full px-[calc(var(--wireframe-rail)+var(--wireframe-content-gap)+1px)] pt-5 pb-10 md:pt-[94px]"
       >
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
