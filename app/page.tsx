@@ -671,8 +671,8 @@ export default function Page() {
         </footer>
       </section>
       <Drawer open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <DrawerContent>
-          <DrawerHeader className="mx-auto w-full max-w-xl">
+        <DrawerContent className="install-drawer">
+          <DrawerHeader className="install-drawer-header mx-auto w-full max-w-xl">
             <DrawerTitle className="text-xl font-semibold">
               仅限内部成员安装
             </DrawerTitle>
@@ -680,9 +680,9 @@ export default function Page() {
               本应用仅供内部成员使用。非内部成员无法完成安装，请确认您符合使用资格后继续。
             </DrawerDescription>
           </DrawerHeader>
-          <DrawerBody className="mx-auto w-full max-w-xl overflow-hidden">
+          <DrawerBody className="install-drawer-body mx-auto w-full max-w-xl overflow-hidden">
             {installItem ? (
-              <div className="rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4 dark:border-[#303640] dark:bg-[#1d222b]">
+              <div className="install-drawer-app rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4 dark:border-[#303640] dark:bg-[#1d222b]">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-[#17202d] dark:text-[#eef0f4]">
@@ -707,7 +707,7 @@ export default function Page() {
               </div>
             ) : null}
             <div
-              className="mx-auto mt-6 w-full max-w-xl rounded-[80px] px-8 pt-3 pb-16"
+              className="install-drawer-slide mx-auto mt-6 w-full max-w-xl rounded-[80px] px-8 pt-3 pb-16"
               data-sweep-keep=""
               ref={slideContainer}
             >
