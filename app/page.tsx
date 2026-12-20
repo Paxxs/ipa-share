@@ -12,12 +12,10 @@ import {
   Info,
   LoaderCircle,
   Menu,
-  Moon,
   Package,
   PackageOpen,
   RefreshCw,
   Smartphone,
-  Sun,
   BoxDashed,
   Tag,
   X,
@@ -165,6 +163,43 @@ const cardFade: CSSProperties = {
   WebkitMaskRepeat: "no-repeat",
 }
 
+function ThemeSunIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      style={{ display: "block", flex: "none" }}
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path
+        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function ThemeMoonIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      style={{ display: "block", flex: "none" }}
+    >
+      <path d="M12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 11.9319 21.9993 11.8639 21.998 11.7962C21.9924 11.5186 21.834 11.2669 21.5862 11.1417C21.3384 11.0166 21.0418 11.0385 20.8151 11.1988C19.8784 11.861 18.7358 12.25 17.5 12.25C14.3244 12.25 11.75 9.67564 11.75 6.5C11.75 5.26425 12.139 4.12157 12.8012 3.18485C12.9615 2.95819 12.9834 2.66155 12.8583 2.41377C12.7331 2.16599 12.4814 2.0076 12.2038 2.00204C12.136 2.00068 12.0681 2 12 2Z" />
+    </svg>
+  )
+}
+
 export default function Page() {
   const { resolvedTheme, setTheme } = useTheme()
   const [items, setItems] = useState<IpaRelease[]>([])
@@ -294,21 +329,78 @@ export default function Page() {
             <button
               type="button"
               role="switch"
-              aria-label="深色配色"
+              aria-label="Theme"
               aria-checked={isDark}
               onClick={(event) => toggleTheme(event.currentTarget)}
-              className="relative inline-flex h-10 w-[76px] shrink-0 items-center rounded-full bg-[#e8e9eb] p-1 text-[#737780] transition-colors dark:bg-[#08090b] dark:text-[#a5a8ae] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4b82ed]"
+              className="glimm-press glimm-theme-toggle"
+              style={
+                {
+                  "--toggle-ring": isDark
+                    ? "rgba(255, 255, 255, 0.10)"
+                    : "rgba(0, 0, 0, 0.08)",
+                  position: "relative",
+                  width: "60px",
+                  height: "30px",
+                  flexShrink: 0,
+                  padding: 0,
+                  border: "none",
+                  borderRadius: "999px",
+                  background: isDark ? "#0C0D0F" : "#ECECED",
+                  cursor: "pointer",
+                } as CSSProperties
+              }
             >
-              <span className="relative z-10 grid size-8 place-items-center text-[#454950] dark:text-[#a5a8ae]">
-                <Sun size={17} strokeWidth={1.8} aria-hidden="true" />
-              </span>
-              <span className="relative z-10 grid size-8 place-items-center text-[#777b83] dark:text-[#34373c]">
-                <Moon size={17} strokeWidth={1.8} aria-hidden="true" />
-              </span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1 left-1 size-8 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.16)] transition-transform duration-300 ease-out dark:translate-x-9 dark:bg-[#d7d9dd]"
+                style={{
+                  position: "absolute",
+                  top: "3px",
+                  left: "3px",
+                  width: "27px",
+                  height: "24px",
+                  borderRadius: "999px",
+                  background: isDark ? "#35373D" : "#FFFFFF",
+                  boxShadow: isDark
+                    ? "0 1px 2px rgba(0, 0, 0, 0.55)"
+                    : "0 1px 2px rgba(0, 0, 0, 0.18)",
+                  transform: isDark ? "translateX(27px)" : "translateX(0)",
+                }}
               />
+              <span
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  inset: "3px",
+                  display: "flex",
+                }}
+              >
+                <span
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    position: "relative",
+                    zIndex: 1,
+                    color: isDark ? "#6B6D73" : "#1B1C1D",
+                  }}
+                >
+                  <ThemeSunIcon />
+                </span>
+                <span
+                  style={{
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    position: "relative",
+                    zIndex: 1,
+                    color: isDark ? "#F2F2F4" : "#B6B6BB",
+                  }}
+                >
+                  <ThemeMoonIcon />
+                </span>
+              </span>
             </button>
             <a
               className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-[#666c75] transition-colors hover:bg-black/[0.04] hover:text-[#20242a] sm:inline-flex dark:text-[#a5aab5] dark:hover:bg-white/[0.08] dark:hover:text-white"

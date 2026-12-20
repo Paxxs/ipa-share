@@ -147,6 +147,33 @@
   background: var(--wireframe-surface);
 }
 
+.glimm-press {
+  transform-origin: 50% center;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.glimm-press:active {
+  transition-duration: 60ms;
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glimm-press,
+  .glimm-press:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .glimm-theme-toggle {
+    zoom: 1.27;
+    box-shadow:
+      0 0 0 1px var(--toggle-ring),
+      0 4px 14px #0000001f;
+  }
+}
+
 .dark .wireframe-shell {
   --wireframe-surface: #111318;
   --wireframe-line: #30333a;
