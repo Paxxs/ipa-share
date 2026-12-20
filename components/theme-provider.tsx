@@ -1,6 +1,24 @@
 "use client"
 
-import { ThemeProvider as NextThemesProvider } from "next-themes"
+import { useEffect } from "react"
+import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+
+function ThemeColorSync() {
+  const { resolvedTheme } = useTheme()
+
+  useEffect(() => {
+    if (!resolvedTheme) return
+
+    const color = resolvedTheme === "dark" ? "#08090a" : "#fcfbfd"
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => {
+        meta.content = color
+      })
+  }, [resolvedTheme])
+
+  return null
+}
 
 function ThemeProvider({
   children,
@@ -15,6 +33,7 @@ function ThemeProvider({
       storageKey="ipa-share-theme"
       {...props}
     >
+      <ThemeColorSync />
       {children}
     </NextThemesProvider>
   )

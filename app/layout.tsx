@@ -1,4 +1,5 @@
 import { Geist_Mono, Inter } from "next/font/google"
+import type { Viewport } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -7,6 +8,14 @@ import { cn } from "@/lib/utils"
 export const metadata = {
   title: "APP·PRO",
   description: "内部 iOS 应用分发与安装。",
+}
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcfbfd" },
+    { media: "(prefers-color-scheme: dark)", color: "#08090a" },
+  ],
 }
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
