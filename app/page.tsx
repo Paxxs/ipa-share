@@ -680,7 +680,7 @@ export default function Page() {
               本应用仅供内部成员使用。非内部成员无法完成安装，请确认您符合使用资格后继续。
             </DrawerDescription>
           </DrawerHeader>
-          <DrawerBody className="mx-auto w-full max-w-xl">
+          <DrawerBody className="mx-auto w-full max-w-xl overflow-hidden">
             {installItem ? (
               <div className="rounded-2xl border border-[#e8ebef] bg-[#f8faff] p-4 dark:border-[#303640] dark:bg-[#1d222b]">
                 <div className="flex items-center justify-between gap-3">
