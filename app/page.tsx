@@ -1,6 +1,13 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react"
 import { flushSync } from "react-dom"
 import { useTheme } from "next-themes"
 import { PopoverTrigger } from "@ui-sdk/react/popover"
@@ -112,6 +119,8 @@ const themeSweepTune = {
   dusk: 0.09,
 }
 
+const subscribeToHydration = () => () => {}
+
 function ColourRow({
   shift,
   seconds,
@@ -210,7 +219,11 @@ export default function Page() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [navOpen, setNavOpen] = useState(false)
   const slideContainer = useRef<HTMLDivElement>(null)
-  const isDark = resolvedTheme === "dark"
+  const isDark = useSyncExternalStore(
+    subscribeToHydration,
+    () => resolvedTheme === "dark",
+    () => false
+  )
 
   function toggleTheme(control: HTMLButtonElement) {
     const nextTheme = isDark ? "light" : "dark"
@@ -335,9 +348,6 @@ export default function Page() {
               className="glimm-press glimm-theme-toggle"
               style={
                 {
-                  "--toggle-ring": isDark
-                    ? "rgba(255, 255, 255, 0.10)"
-                    : "rgba(0, 0, 0, 0.08)",
                   position: "relative",
                   width: "60px",
                   height: "30px",
@@ -345,7 +355,7 @@ export default function Page() {
                   padding: 0,
                   border: "none",
                   borderRadius: "999px",
-                  background: isDark ? "#0C0D0F" : "#ECECED",
+                  background: "var(--toggle-background)",
                   cursor: "pointer",
                 } as CSSProperties
               }
@@ -359,11 +369,9 @@ export default function Page() {
                   width: "27px",
                   height: "24px",
                   borderRadius: "999px",
-                  background: isDark ? "#35373D" : "#FFFFFF",
-                  boxShadow: isDark
-                    ? "0 1px 2px rgba(0, 0, 0, 0.55)"
-                    : "0 1px 2px rgba(0, 0, 0, 0.18)",
-                  transform: isDark ? "translateX(27px)" : "translateX(0)",
+                  background: "var(--toggle-thumb)",
+                  boxShadow: "0 1px 2px var(--toggle-shadow)",
+                  transform: "translateX(var(--toggle-offset))",
                 }}
               />
               <span
@@ -382,7 +390,7 @@ export default function Page() {
                     justifyContent: "center",
                     position: "relative",
                     zIndex: 1,
-                    color: isDark ? "#6B6D73" : "#1B1C1D",
+                    color: "var(--toggle-sun)",
                   }}
                 >
                   <ThemeSunIcon />
@@ -395,7 +403,7 @@ export default function Page() {
                     justifyContent: "center",
                     position: "relative",
                     zIndex: 1,
-                    color: isDark ? "#F2F2F4" : "#B6B6BB",
+                    color: "var(--toggle-moon)",
                   }}
                 >
                   <ThemeMoonIcon />

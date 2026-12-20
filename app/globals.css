@@ -157,6 +157,26 @@
   transform: scale(0.96);
 }
 
+.glimm-theme-toggle {
+  --toggle-ring: rgba(0, 0, 0, 0.08);
+  --toggle-background: #ececed;
+  --toggle-thumb: #ffffff;
+  --toggle-shadow: rgba(0, 0, 0, 0.18);
+  --toggle-offset: 0px;
+  --toggle-sun: #1b1c1d;
+  --toggle-moon: #b6b6bb;
+}
+
+.dark .glimm-theme-toggle {
+  --toggle-ring: rgba(255, 255, 255, 0.10);
+  --toggle-background: #0c0d0f;
+  --toggle-thumb: #35373d;
+  --toggle-shadow: rgba(0, 0, 0, 0.55);
+  --toggle-offset: 27px;
+  --toggle-sun: #6b6d73;
+  --toggle-moon: #f2f2f4;
+}
+
 @media (max-height: 500px) {
   .install-drawer {
     max-height: calc(100dvh - 1rem);
