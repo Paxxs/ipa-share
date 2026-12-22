@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { CircleHelp, Grid2X2, Sparkles } from "lucide-react"
 import { GlassTab, GlassTabBar } from "@moerat/liquid-glass/react"
 
@@ -15,6 +15,12 @@ export function GlobalTabBar() {
     : pathname.startsWith("/about")
       ? "/about"
       : "/"
+
+  useEffect(() => {
+    router.prefetch("/")
+    router.prefetch("/help")
+    router.prefetch("/about")
+  }, [router])
 
   return (
     <nav
@@ -37,23 +43,26 @@ export function GlobalTabBar() {
           value="/"
           label="应用"
           icon={<Grid2X2 aria-hidden="true" />}
+          onPointerEnter={() => router.prefetch("/")}
         />
         <GlassTab
           value="/help"
           label="帮助"
           icon={<CircleHelp aria-hidden="true" />}
+          onPointerEnter={() => router.prefetch("/help")}
         />
         <GlassTab
           value="/about"
           label="关于"
           icon={<Sparkles aria-hidden="true" />}
+          onPointerEnter={() => router.prefetch("/about")}
         />
       </GlassTabBar>
       {/* Keep a conventional link list in the DOM for browsers without the glass runtime. */}
       <div className="sr-only">
-        <Link href="/">应用</Link>
-        <Link href="/help">帮助</Link>
-        <Link href="/about">关于</Link>
+        <Link href="/" prefetch={false}>应用</Link>
+        <Link href="/help" prefetch={false}>帮助</Link>
+        <Link href="/about" prefetch={false}>关于</Link>
       </div>
     </nav>
   )
