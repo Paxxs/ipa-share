@@ -57,7 +57,7 @@ export default function HelpPage() {
 
       <div className="info-page-content">
         <section className="info-page-intro" aria-labelledby="help-title">
-          <h1 id="help-title">把每一次安装，都变成清楚的下一步。</h1>
+          <h1 id="help-title">像在 AppStore 一样安装未上架的应用</h1>
           <p>
             APP·PRO 为内部会员提供统一的 iOS
             应用分发入口。只需选择应用、确认线路，即刻安装完成。

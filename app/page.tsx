@@ -398,7 +398,7 @@ export default function Page() {
     desktopMedia.addEventListener("change", closeOnDesktop)
     const focusFrame = window.requestAnimationFrame(() => {
       navDialogRef.current
-        ?.querySelector<HTMLElement>('a[href], button:not(:disabled)')
+        ?.querySelector<HTMLElement>("a[href], button:not(:disabled)")
         ?.focus()
     })
 
@@ -419,9 +419,10 @@ export default function Page() {
 
     if (event.key !== "Tab") return
 
-    const focusableElements = navDialogRef.current?.querySelectorAll<HTMLElement>(
-      'a[href], button:not(:disabled)'
-    )
+    const focusableElements =
+      navDialogRef.current?.querySelectorAll<HTMLElement>(
+        "a[href], button:not(:disabled)"
+      )
     if (!focusableElements?.length) return
 
     const firstElement = focusableElements.item(0)
@@ -460,7 +461,7 @@ export default function Page() {
   )
 
   return (
-    <main className="wireframe-shell pb-32 text-[#17202d] dark:text-[#eef0f4] md:pb-36">
+    <main className="wireframe-shell pb-32 text-[#17202d] md:pb-36 dark:text-[#eef0f4]">
       <header
         className="wireframe-header sticky top-0 z-50 h-[65px] border-b"
         inert={navOpen}
@@ -573,10 +574,7 @@ export default function Page() {
             </div>
           </div>
           <div className="mobile-navigation-scroll">
-            <nav
-              aria-label="移动端主导航"
-              className="mobile-navigation-links"
-            >
+            <nav aria-label="移动端主导航" className="mobile-navigation-links">
               <div className="mobile-navigation-group">
                 <p className="mobile-navigation-heading">应用</p>
                 <a
@@ -631,7 +629,7 @@ export default function Page() {
               By SuperPaxos
             </div>
             <h1 className="text-3xl font-semibold tracking-[-0.04em] md:text-[42px]">
-              APP·PRO 内部应用分发中心
+              应用列表
             </h1>
             <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#667085] dark:text-[#a0a7b4]">
               请你选择线路，选择对应的应用安装至您的设备
