@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowUpRight, Layers3, Sparkles, Wrench } from "lucide-react"
 import FluidGlass from "@/components/FluidGlass"
+import { SiteHeader } from "@/components/site-header"
 
 export const metadata = {
   title: "关于 · APP·PRO",
@@ -30,55 +31,16 @@ const principles = [
 
 export default function AboutPage() {
   return (
-    <main className="about-page-shell">
-      <header className="info-page-header about-page-header">
-        <Link href="/" className="info-brand" aria-label="返回应用首页">
-          <span className="info-brand__mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-          <span>APP·PRO</span>
-        </Link>
-        <span className="info-page-header__meta">STUDIO / 01</span>
-      </header>
+    <main className="wireframe-shell pb-32 text-[#17202d] dark:text-[#eef0f4] md:pb-36">
+      <SiteHeader />
 
       <div className="about-page-content">
-        <section className="about-prism-hero" aria-labelledby="about-title">
-          <div className="about-prism-hero__grid" aria-hidden="true" />
-          <div className="about-prism-hero__glow about-prism-hero__glow--left" aria-hidden="true" />
-          <div className="about-prism-hero__glow about-prism-hero__glow--right" aria-hidden="true" />
-          <div className="about-prism-fluid" aria-hidden="true">
+        <section className="about-fluid-hero" aria-labelledby="about-title">
+          <div className="about-fluid-hero__canvas">
             <FluidGlass
               text="APP·P RO"
-              textColor="#f7fbff"
-              fontFamily="Inter"
-              fontWeight={700}
-              fontSize={72}
               shape="prism"
-              shapes={["prism"]}
-              size={320}
-              refraction={1.1}
-              dispersion={0.4}
-              reflection={1.2}
-              frost={0.12}
-              color="#dff4ff"
-              tint={0.15}
-              shadow={0.7}
-              elevation={0.55}
-              interaction="follow"
-              smoothness={0.58}
-              wobble={0.35}
-              spin={0.08}
-              idle
-              morphOnClick={false}
-              position={[0.5, 0.46]}
-              className="about-prism-fluid__canvas"
             />
-            <div className="about-prism-fluid__content">
-              <p>INDEPENDENT DEVELOPMENT STUDIO</p>
-              <span>BUILD / SHIP / SUPPORT</span>
-            </div>
           </div>
           <h1 id="about-title" className="sr-only">APP·P RO</h1>
         </section>

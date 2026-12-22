@@ -4,6 +4,13 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { CircleHelp, Grid2X2, Sparkles } from "lucide-react"
 import { GlassTab, GlassTabBar } from "@moerat/liquid-glass/react"
+import type { ComponentProps, ComponentType } from "react"
+
+type GlassTabBarWithScrollProps = ComponentProps<typeof GlassTabBar> & {
+  minimizeOnScroll?: boolean
+}
+
+const GlassTabBarWithScroll = GlassTabBar as ComponentType<GlassTabBarWithScrollProps>
 
 export function GlobalTabBar() {
   const pathname = usePathname()
@@ -16,14 +23,12 @@ export function GlobalTabBar() {
 
   return (
     <nav className="global-tab-bar" aria-label="全局导航">
-      <GlassTabBar
-        className="global-tab-bar__surface"
+      <GlassTabBarWithScroll
         value={activePath}
         onValueChange={(nextPath) => {
           if (nextPath !== activePath) router.push(nextPath)
         }}
-        labelsInGlass={false}
-        material="regular"
+        minimizeOnScroll
         aria-label="全局导航"
       >
         <GlassTab
@@ -41,7 +46,7 @@ export function GlobalTabBar() {
           label="关于"
           icon={<Sparkles aria-hidden="true" />}
         />
-      </GlassTabBar>
+      </GlassTabBarWithScroll>
       {/* Keep a conventional link list in the DOM for browsers without the glass runtime. */}
       <div className="sr-only">
         <Link href="/">应用</Link>

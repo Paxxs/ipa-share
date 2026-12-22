@@ -1,5 +1,6 @@
-import Link from "next/link"
 import { ArrowUpRight, Check, Mail, ShieldCheck } from "lucide-react"
+
+import { SiteHeader } from "@/components/site-header"
 
 export const metadata = {
   title: "帮助 · APP·PRO",
@@ -49,18 +50,8 @@ const questions = [
 
 export default function HelpPage() {
   return (
-    <main className="info-page-shell">
-      <header className="info-page-header">
-        <Link href="/" className="info-brand" aria-label="返回应用首页">
-          <span className="info-brand__mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-          <span>APP·PRO</span>
-        </Link>
-        <span className="info-page-header__meta">SUPPORT / 01</span>
-      </header>
+    <main className="wireframe-shell pb-32 text-[#17202d] dark:text-[#eef0f4] md:pb-36">
+      <SiteHeader />
 
       <div className="info-page-content">
         <section className="info-page-intro" aria-labelledby="help-title">
@@ -79,8 +70,8 @@ export default function HelpPage() {
             <p className="member-callout__eyebrow">会员专属</p>
             <h2 id="member-title">这是面向内部成员的专属应用下载站。</h2>
             <p>
-              本站是针对内部会员进行共享的专属应用下载站。如果您想加入，请发邮件到{" "}
-              <a href={`mailto:${joinEmail}`}>{joinEmail}</a> 请求加入。加入会收取一定的服务费才能加入，我们提供全程的技术支持。
+              本站是针对内部会员进行共享的专属应用下载站。如果您想加入请发邮件到{" "}
+              <a href={`mailto:${joinEmail}`}>{joinEmail}</a> 请求加入（会收取一定的服务费才能加入），我们提供全程的技术支持。
             </p>
           </div>
         </section>
