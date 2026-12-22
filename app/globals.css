@@ -521,7 +521,7 @@
 }
 
 .global-tab-bar[data-minimized] > [data-lg-tabbar] {
-  width: 68px !important;
+  width: 64px !important;
 }
 
 .global-tab-bar[data-minimized] {
