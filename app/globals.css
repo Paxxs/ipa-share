@@ -512,7 +512,7 @@
 }
 
 .global-tab-bar > [data-lg-tabbar] {
-  padding-inline: 8px;
+  padding: var(--lg-segmented-padding, 4px) 8px;
   pointer-events: auto;
 }
 
