@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { CircleHelp, Grid2X2, Sparkles } from "lucide-react"
 import { GlassTab, GlassTabBar } from "@moerat/liquid-glass/react"
 
@@ -16,19 +16,6 @@ export function GlobalTabBar() {
       ? "/about"
       : "/"
 
-  useEffect(() => {
-    let lastScrollY = window.scrollY
-    const onScroll = () => {
-      const scrollY = window.scrollY
-      if (scrollY > 0 && Math.abs(scrollY - lastScrollY) < 12) return
-      setMinimized(scrollY > lastScrollY && scrollY > 12)
-      lastScrollY = scrollY
-    }
-
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
   return (
     <nav
       className="global-tab-bar"
@@ -37,6 +24,8 @@ export function GlobalTabBar() {
       onClick={() => setMinimized(false)}
     >
       <GlassTabBar
+        minimizeOnScroll
+        onMinimizedChange={setMinimized}
         value={activePath}
         onValueChange={(nextPath) => {
           setMinimized(false)
