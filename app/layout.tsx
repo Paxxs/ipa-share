@@ -3,6 +3,7 @@ import type { Viewport } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { GlobalTabBar } from "@/components/global-tab-bar"
 import { cn } from "@/lib/utils"
 
 export const metadata = {
@@ -42,7 +43,10 @@ export default function RootLayout({
       )}
     >
       <body className="bg-background">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <GlobalTabBar />
+        </ThemeProvider>
       </body>
     </html>
   )

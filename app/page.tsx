@@ -460,7 +460,7 @@ export default function Page() {
   )
 
   return (
-    <main className="wireframe-shell text-[#17202d] dark:text-[#eef0f4]">
+    <main className="wireframe-shell pb-32 text-[#17202d] dark:text-[#eef0f4] md:pb-36">
       <header
         className="wireframe-header sticky top-0 z-50 h-[65px] border-b"
         inert={navOpen}
