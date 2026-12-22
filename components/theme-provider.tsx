@@ -9,12 +9,13 @@ function ThemeColorSync() {
   useEffect(() => {
     if (!resolvedTheme) return
 
-    const color = resolvedTheme === "dark" ? "#08090a" : "#fcfbfd"
-    document
-      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
-      .forEach((meta) => {
-        meta.content = color
-      })
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]'
+    )
+    if (!meta) return
+
+    meta.content = resolvedTheme === "dark" ? "#08090a" : "#fcfbfd"
+    meta.removeAttribute("media")
   }, [resolvedTheme])
 
   return null
