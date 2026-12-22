@@ -2,6 +2,7 @@ import { Geist_Mono, Inter } from "next/font/google"
 import type { Viewport } from "next"
 
 import "./globals.css"
+import { GlassScene } from "@moerat/liquid-glass/react"
 import { ThemeProvider } from "@/components/theme-provider"
 import { GlobalTabBar } from "@/components/global-tab-bar"
 import { cn } from "@/lib/utils"
@@ -44,8 +45,14 @@ export default function RootLayout({
     >
       <body className="bg-background">
         <ThemeProvider>
-          {children}
-          <GlobalTabBar />
+          <GlassScene
+            className="site-glass-scene"
+            appearance="auto"
+            material="regular"
+          >
+            {children}
+            <GlobalTabBar />
+          </GlassScene>
         </ThemeProvider>
       </body>
     </html>

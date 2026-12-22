@@ -1,51 +1,52 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { CircleHelp, Grid2X2, Sparkles } from "lucide-react"
-import type { CSSProperties } from "react"
-
-const tabs = [
-  { href: "/", label: "应用", icon: Grid2X2 },
-  { href: "/help", label: "帮助", icon: CircleHelp },
-  { href: "/about", label: "关于", icon: Sparkles },
-] as const
-
-function isCurrentPath(pathname: string, href: string) {
-  return href === "/" ? pathname === href : pathname.startsWith(href)
-}
+import { GlassTab, GlassTabBar } from "@moerat/liquid-glass/react"
 
 export function GlobalTabBar() {
   const pathname = usePathname()
-  const activeIndex = Math.max(
-    0,
-    tabs.findIndex((tab) => isCurrentPath(pathname, tab.href))
-  )
+  const router = useRouter()
+  const activePath = pathname.startsWith("/help")
+    ? "/help"
+    : pathname.startsWith("/about")
+      ? "/about"
+      : "/"
 
   return (
     <nav className="global-tab-bar" aria-label="全局导航">
-      <div
+      <GlassTabBar
         className="global-tab-bar__surface"
-        data-active={tabs[activeIndex].href.slice(1) || "apps"}
-        style={{ "--tab-index": activeIndex } as CSSProperties}
+        value={activePath}
+        onValueChange={(nextPath) => {
+          if (nextPath !== activePath) router.push(nextPath)
+        }}
+        labelsInGlass={false}
+        material="regular"
+        aria-label="全局导航"
       >
-        {tabs.map(({ href, label, icon: Icon }) => {
-          const current = isCurrentPath(pathname, href)
-
-          return (
-            <Link
-              key={href}
-              href={href}
-              className="global-tab-bar__item"
-              aria-current={current ? "page" : undefined}
-            >
-              <span className="global-tab-bar__icon" aria-hidden="true">
-                <Icon size={18} strokeWidth={current ? 2.2 : 1.8} />
-              </span>
-              <span>{label}</span>
-            </Link>
-          )
-        })}
+        <GlassTab
+          value="/"
+          label="应用"
+          icon={<Grid2X2 aria-hidden="true" />}
+        />
+        <GlassTab
+          value="/help"
+          label="帮助"
+          icon={<CircleHelp aria-hidden="true" />}
+        />
+        <GlassTab
+          value="/about"
+          label="关于"
+          icon={<Sparkles aria-hidden="true" />}
+        />
+      </GlassTabBar>
+      {/* Keep a conventional link list in the DOM for browsers without the glass runtime. */}
+      <div className="sr-only">
+        <Link href="/">应用</Link>
+        <Link href="/help">帮助</Link>
+        <Link href="/about">关于</Link>
       </div>
     </nav>
   )

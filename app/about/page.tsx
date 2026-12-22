@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ArrowUpRight, Layers3, Sparkles, Wrench } from "lucide-react"
+import FluidGlass from "@/components/FluidGlass"
 
 export const metadata = {
   title: "关于 · APP·PRO",
@@ -47,17 +48,39 @@ export default function AboutPage() {
           <div className="about-prism-hero__grid" aria-hidden="true" />
           <div className="about-prism-hero__glow about-prism-hero__glow--left" aria-hidden="true" />
           <div className="about-prism-hero__glow about-prism-hero__glow--right" aria-hidden="true" />
-          <div className="about-prism" aria-hidden="true">
-            <span className="about-prism__facet about-prism__facet--one" />
-            <span className="about-prism__facet about-prism__facet--two" />
-            <span className="about-prism__facet about-prism__facet--three" />
+          <div className="about-prism-fluid" aria-hidden="true">
+            <FluidGlass
+              text="APP·P RO"
+              textColor="#f7fbff"
+              fontFamily="Inter"
+              fontWeight={700}
+              fontSize={72}
+              shape="prism"
+              shapes={["prism"]}
+              size={320}
+              refraction={1.1}
+              dispersion={0.4}
+              reflection={1.2}
+              frost={0.12}
+              color="#dff4ff"
+              tint={0.15}
+              shadow={0.7}
+              elevation={0.55}
+              interaction="follow"
+              smoothness={0.58}
+              wobble={0.35}
+              spin={0.08}
+              idle
+              morphOnClick={false}
+              position={[0.5, 0.46]}
+              className="about-prism-fluid__canvas"
+            />
+            <div className="about-prism-fluid__content">
+              <p>INDEPENDENT DEVELOPMENT STUDIO</p>
+              <span>BUILD / SHIP / SUPPORT</span>
+            </div>
           </div>
-          <div className="about-prism-glass">
-            <p className="about-prism-glass__eyebrow">INDEPENDENT DEVELOPMENT STUDIO</p>
-            <h1 id="about-title">APP·P RO</h1>
-            <p>把想法做成真正能被使用的产品。</p>
-            <span className="about-prism-glass__signal">BUILD / SHIP / SUPPORT</span>
-          </div>
+          <h1 id="about-title" className="sr-only">APP·P RO</h1>
         </section>
 
         <section className="about-intro" aria-labelledby="mission-title">
