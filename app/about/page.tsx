@@ -31,34 +31,35 @@ const principles = [
 
 export default function AboutPage() {
   return (
-    <main className="wireframe-shell pb-32 text-[#17202d] dark:text-[#eef0f4] md:pb-36">
+    <main className="wireframe-shell pb-32 text-[#17202d] md:pb-36 dark:text-[#eef0f4]">
       <SiteHeader />
 
       <div className="about-page-content">
         <section className="about-fluid-hero" aria-labelledby="about-title">
           <div className="about-fluid-hero__canvas">
-            <FluidGlass
-              text="APP·P RO"
-              shape="prism"
-            />
+            <FluidGlass text="APP·P RO" shape="prism" />
           </div>
-          <h1 id="about-title" className="sr-only">APP·P RO</h1>
+          <h1 id="about-title" className="sr-only">
+            APP·P RO
+          </h1>
         </section>
 
         <section className="about-intro" aria-labelledby="mission-title">
-          <p className="info-kicker">我们的使命</p>
           <h2 id="mission-title">少一点等待，多一点创造。</h2>
           <p>
-            APP·PRO 来自一个独立开发工作室。我们关注那些每天都会发生、却总被忽略的摩擦，把复杂的技术工作变成简单、稳定、值得信赖的体验。
+            APP·PRO
+            来自一个独立开发工作室。我们关注那些每天都会发生、却总被忽略的摩擦，把复杂的技术工作变成简单、稳定、值得信赖的体验。
           </p>
           <p>
             从第一行代码到上线后的每一次支持，我们亲自参与。我们不追逐热闹的功能清单，只持续把真正有用的产品做深、做稳、做出自己的判断。
           </p>
         </section>
 
-        <section className="about-principles" aria-labelledby="principles-title">
+        <section
+          className="about-principles"
+          aria-labelledby="principles-title"
+        >
           <div className="help-section__heading">
-            <p className="info-kicker">工作方式</p>
             <h2 id="principles-title">独立，所以更接近问题。</h2>
           </div>
           <div className="principle-grid">
@@ -75,17 +76,6 @@ export default function AboutPage() {
               </article>
             ))}
           </div>
-        </section>
-
-        <section className="about-closing" aria-labelledby="closing-title">
-          <div>
-            <p className="info-kicker">继续向前</p>
-            <h2 id="closing-title">今天，就从一个更顺手的入口开始。</h2>
-          </div>
-          <Link href="/" className="info-button">
-            查看应用
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </Link>
         </section>
       </div>
     </main>

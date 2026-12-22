@@ -50,15 +50,15 @@ const questions = [
 
 export default function HelpPage() {
   return (
-    <main className="wireframe-shell pb-32 text-[#17202d] dark:text-[#eef0f4] md:pb-36">
+    <main className="wireframe-shell pb-32 text-[#17202d] md:pb-36 dark:text-[#eef0f4]">
       <SiteHeader />
 
       <div className="info-page-content">
         <section className="info-page-intro" aria-labelledby="help-title">
-          <p className="info-kicker">使用帮助</p>
           <h1 id="help-title">把每一次安装，都变成清楚的下一步。</h1>
           <p>
-            APP·PRO 为内部会员提供统一的 iOS 应用分发入口。选择应用、确认线路，剩下的交给设备完成。
+            APP·PRO 为内部会员提供统一的 iOS
+            应用分发入口。只需选择应用、确认线路，即刻安装完成。
           </p>
         </section>
 
@@ -68,17 +68,18 @@ export default function HelpPage() {
           </div>
           <div>
             <p className="member-callout__eyebrow">会员专属</p>
-            <h2 id="member-title">这是面向内部成员的专属应用下载站。</h2>
+            <h2 id="member-title">这是面向内部成员的专属应用下载站</h2>
             <p>
-              本站是针对内部会员进行共享的专属应用下载站。如果您想加入请发邮件到{" "}
-              <a href={`mailto:${joinEmail}`}>{joinEmail}</a> 请求加入（会收取一定的服务费才能加入），我们提供全程的技术支持。
+              本站是内部会员专属应用下载站，非内部成员无法完成安装。
+              如果您想加入请发邮件到{" "}
+              <a href={`mailto:${joinEmail}`}>{joinEmail}</a>{" "}
+              请求加入（会收取年度订阅费用），我们提供全程的技术支持。
             </p>
           </div>
         </section>
 
         <section className="help-section" aria-labelledby="install-title">
           <div className="help-section__heading">
-            <p className="info-kicker">安装流程</p>
             <h2 id="install-title">三步完成安装</h2>
           </div>
           <ol className="help-steps">
@@ -89,7 +90,11 @@ export default function HelpPage() {
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
                 </div>
-                <Check className="help-step__check" size={18} aria-hidden="true" />
+                <Check
+                  className="help-step__check"
+                  size={18}
+                  aria-hidden="true"
+                />
               </li>
             ))}
           </ol>
@@ -97,8 +102,7 @@ export default function HelpPage() {
 
         <section className="help-section" aria-labelledby="questions-title">
           <div className="help-section__heading">
-            <p className="info-kicker">常见问题</p>
-            <h2 id="questions-title">遇到问题时，从这里开始</h2>
+            <h2 id="questions-title">常见问题</h2>
           </div>
           <div className="faq-list">
             {questions.map((item) => (
@@ -112,9 +116,11 @@ export default function HelpPage() {
 
         <section className="help-contact" aria-labelledby="contact-title">
           <div>
-            <p className="info-kicker">需要人工支持</p>
+            <p className="info-kicker">人工支持</p>
             <h2 id="contact-title">把问题交给我们。</h2>
-            <p>描述你的设备、应用和遇到的提示，我们会从加入、安装到使用全程协助。</p>
+            <p>
+              描述你的设备、应用和遇到的提示，我们会从加入、安装到使用全程协助。
+            </p>
           </div>
           <a className="info-button" href={`mailto:${joinEmail}`}>
             <Mail size={17} aria-hidden="true" />
