@@ -1,6 +1,8 @@
 import { ArrowUpRight, Check, Mail, ShieldCheck } from "lucide-react"
 
 import { SiteHeader } from "@/components/site-header"
+import { SiteFooter } from "@/components/site-footer"
+import AnimatedContent from "@/components/AnimatedContent"
 
 export const metadata = {
   title: "帮助 · APP·PRO",
@@ -62,7 +64,11 @@ export default function HelpPage() {
           </p>
         </section>
 
-        <section className="member-callout" aria-labelledby="member-title">
+        <AnimatedContent
+          className="member-callout info-card-surface"
+          distance={40}
+          duration={0.8}
+        >
           <div className="member-callout__icon" aria-hidden="true">
             <ShieldCheck size={22} strokeWidth={1.8} />
           </div>
@@ -76,42 +82,51 @@ export default function HelpPage() {
               请求加入（会收取年度订阅费用），我们提供全程的技术支持。
             </p>
           </div>
-        </section>
+        </AnimatedContent>
 
         <section className="help-section" aria-labelledby="install-title">
-          <div className="help-section__heading">
-            <h2 id="install-title">三步完成安装</h2>
-          </div>
-          <ol className="help-steps">
-            {steps.map((step) => (
-              <li key={step.number} className="help-step">
-                <span className="help-step__number">{step.number}</span>
-                <div>
-                  <h3>{step.title}</h3>
-                  <p>{step.description}</p>
-                </div>
-                <Check
-                  className="help-step__check"
-                  size={18}
-                  aria-hidden="true"
-                />
-              </li>
-            ))}
-          </ol>
+          <AnimatedContent trigger="mount" distance={40} duration={0.8}>
+            <div className="help-section__heading">
+              <h2 id="install-title">三步完成安装</h2>
+            </div>
+            <ol className="help-steps info-card-list">
+              {steps.map((step) => (
+                <li key={step.number} className="help-step info-card-surface">
+                  <span className="help-step__number">{step.number}</span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.description}</p>
+                  </div>
+                  <Check
+                    className="help-step__check"
+                    size={18}
+                    aria-hidden="true"
+                  />
+                </li>
+              ))}
+            </ol>
+          </AnimatedContent>
         </section>
 
         <section className="help-section" aria-labelledby="questions-title">
           <div className="help-section__heading">
             <h2 id="questions-title">常见问题</h2>
           </div>
-          <div className="faq-list">
+          <AnimatedContent
+            className="faq-list info-card-list"
+            distance={40}
+            duration={0.8}
+          >
             {questions.map((item) => (
-              <article key={item.question} className="faq-item">
+              <article
+                key={item.question}
+                className="faq-item info-card-surface"
+              >
                 <h3>{item.question}</h3>
                 <p>{item.answer}</p>
               </article>
             ))}
-          </div>
+          </AnimatedContent>
         </section>
 
         <section className="help-contact" aria-labelledby="contact-title">
@@ -129,6 +144,7 @@ export default function HelpPage() {
           </a>
         </section>
       </div>
+      <SiteFooter />
     </main>
   )
 }

@@ -1,7 +1,8 @@
-import Link from "next/link"
-import { ArrowUpRight, Layers3, Sparkles, Wrench } from "lucide-react"
+import { Layers3, Sparkles, Wrench } from "lucide-react"
 import FluidGlass from "@/components/FluidGlass"
 import { SiteHeader } from "@/components/site-header"
+import { SiteFooter } from "@/components/site-footer"
+import AnimatedContent from "@/components/AnimatedContent"
 
 export const metadata = {
   title: "关于 · APP·PRO",
@@ -62,9 +63,14 @@ export default function AboutPage() {
           <div className="help-section__heading">
             <h2 id="principles-title">独立，所以更接近问题。</h2>
           </div>
-          <div className="principle-grid">
+          <AnimatedContent
+            className="principle-grid info-card-list"
+            distance={40}
+            duration={0.8}
+            stagger={0.08}
+          >
             {principles.map(({ icon: Icon, title, description }, index) => (
-              <article key={title} className="principle-card">
+              <article key={title} className="principle-card info-card-surface">
                 <div className="principle-card__topline">
                   <span className="principle-card__icon" aria-hidden="true">
                     <Icon size={19} strokeWidth={1.7} />
@@ -75,9 +81,10 @@ export default function AboutPage() {
                 <p>{description}</p>
               </article>
             ))}
-          </div>
+          </AnimatedContent>
         </section>
       </div>
+      <SiteFooter />
     </main>
   )
 }

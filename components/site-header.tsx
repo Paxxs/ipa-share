@@ -3,7 +3,30 @@
 import Link from "next/link"
 import { ExternalLink, Package } from "lucide-react"
 import { useTheme } from "next-themes"
-import type { CSSProperties } from "react"
+import { flushSync } from "react-dom"
+import { useSyncExternalStore, type CSSProperties } from "react"
+import { sweepFrom, sweepPage } from "@/components/liquid-glass/glass-sweep"
+
+const themeSweepTune = {
+  look: "band" as const,
+  gather: 620,
+  hold: 1,
+  strike: 1,
+  snap: 440,
+  release: 220,
+  run: 2700,
+  tight: 28,
+  curve: 0.12,
+  alpha: 1.1,
+  brightness: 1.15,
+  dim: 1.15,
+  swell: 0.15,
+  tones: 0,
+  soft: 1.2,
+  dusk: 0.09,
+}
+
+const subscribeToHydration = () => () => {}
 
 function ThemeSunIcon() {
   return (
@@ -43,8 +66,32 @@ function ThemeMoonIcon() {
 }
 
 export function SiteHeader() {
-  const { resolvedTheme, setTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
+  const { setTheme, resolvedTheme } = useTheme()
+  const isDark = useSyncExternalStore(
+    subscribeToHydration,
+    () => resolvedTheme === "dark",
+    () => false
+  )
+
+  function toggleTheme(control: HTMLButtonElement) {
+    const nextTheme = isDark ? "light" : "dark"
+    const change = () => {
+      document.documentElement.classList.toggle("dark", nextTheme === "dark")
+      document.documentElement.style.colorScheme = nextTheme
+      flushSync(() => setTheme(nextTheme))
+    }
+
+    if (
+      !sweepPage({
+        ...sweepFrom(control, "top"),
+        tune: themeSweepTune,
+        work: Promise.resolve(),
+        change,
+      })
+    ) {
+      change()
+    }
+  }
 
   return (
     <header className="wireframe-header sticky top-0 z-50 h-[65px] border-b">
@@ -67,7 +114,7 @@ export function SiteHeader() {
             role="switch"
             aria-label="切换颜色主题"
             aria-checked={isDark}
-            onClick={() => setTheme(isDark ? "light" : "dark")}
+            onClick={(event) => toggleTheme(event.currentTarget)}
             className="glimm-press glimm-theme-toggle"
             style={
               {
