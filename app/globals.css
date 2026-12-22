@@ -604,14 +604,14 @@
   max-width: 920px;
   margin-top: 64px;
   padding: clamp(22px, 4vw, 34px);
-  border: 1px solid #c8dcff;
+  /* border: 1px solid #c8dcff; */
   border-radius: 24px;
   background: linear-gradient(
     135deg,
     rgba(240, 246, 255, 0.94),
     rgba(255, 255, 255, 0.82)
   );
-  box-shadow: 0 18px 50px rgba(74, 116, 190, 0.1);
+  /* box-shadow: 0 18px 50px rgba(74, 116, 190, 0.1); */
 }
 
 .member-callout__icon {
@@ -693,9 +693,9 @@
   position: relative;
   min-height: 232px;
   padding: 22px;
-  border: 1px solid rgba(27, 43, 68, 0.11);
+  /* border: 1px solid rgba(27, 43, 68, 0.11); */
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.68);
+  /* background: rgba(255, 255, 255, 0.68); */
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -755,9 +755,9 @@
 
 .faq-item {
   padding: 22px;
-  border: 1px solid rgba(27, 43, 68, 0.11);
+  /* border: 1px solid rgba(27, 43, 68, 0.11); */
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.68);
+  /* background: rgba(255, 255, 255, 0.68); */
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -849,8 +849,10 @@
 }
 
 .about-intro {
+  position: relative;
+  z-index: 1;
   max-width: 820px;
-  margin: clamp(76px, 10vw, 132px) auto 0;
+  margin: clamp(-132px, -10vw, -76px) auto 0;
 }
 
 .about-intro h2 {
@@ -880,9 +882,9 @@
 .principle-card {
   min-height: 242px;
   padding: 22px;
-  border: 1px solid rgba(27, 43, 68, 0.11);
+  /* border: 1px solid rgba(27, 43, 68, 0.11); */
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.68);
+  /* background: rgba(255, 255, 255, 0.68); */
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
